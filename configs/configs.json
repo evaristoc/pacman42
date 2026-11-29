@@ -1,6 +1,22 @@
+# Full-line hash comment at the top of the file
+// Full-line C++ style comment at the top
+/*
+   Multi-line C-style block comment
+   spanning multiple lines before the root object
+*/
 {
-    "size": 500,
-    "hub_panels_prop": 5,
-    "cheat": 0,
-    "level_skip": 1
+    # Indented hash comment before a key
+    "size": 500, // Inline C++ comment after value
+    // Indented C++ comment before a key
+    "hub_panels_prop": 5, # Inline hash comment after value
+
+    /* Single-line block comment before key */
+    "cheat": /* Inline block comment between key and value */ 0,
+    /*
+       Multi-line block comment inside the object
+       containing fake tokens like # and // and "size": 999
+    */
+    "level_skip": 1 /* Trailing inline block comment */
 }
+# Trailing hash comment at EOF
+/* Trailing block comment at EOF */
