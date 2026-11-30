@@ -46,3 +46,16 @@ class GameOverPlayerLostEvents(IEventEnums):
 
 class GameOverPlayerWonEvents(IEventEnums):
     WON = auto()
+
+
+class RegisterMenuEvents(IEventEnums):
+    REGISTER_NAME = auto()
+    ENTRY = auto()
+
+
+class RegistrationFailedEvents(IEventEnums):
+    FAILED = auto()
+
+
+class RegistrationSuccesEvents(IEventEnums):
+    SUCCES = auto()
