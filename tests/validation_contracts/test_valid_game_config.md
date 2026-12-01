@@ -8,10 +8,10 @@
 * a: added
 * r: removed
 
-Test Levels:
+* Test Levels:
     * **Unit**: Tests the method in isolation, using mocks where necessary (synthetic inputs are relevant).
 
-Test Techniques:
+* Test Techniques:
     * **Positive**: Verify expected behavior with valid inputs.
     * **Negative**: Verify behavior with invalid inputs.
     * **Edge Case**: Test unusual but possible conditions.
