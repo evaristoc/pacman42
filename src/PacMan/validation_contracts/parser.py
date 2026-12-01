@@ -1,3 +1,4 @@
+import re
 import json
 import logging
 from typing import Any
@@ -16,7 +17,19 @@ class DataProcessor:
         """
         try:
             with open(valid_path, "r", encoding="utf-8") as f:
-                raw_data: dict[str, Any] = json.load(f)
+                # raw_data: dict[str, Any] = json.load(f)
+                text: str = f.read()
+                # regex: Look for JSONS, not for comments!
+                # group 1 non-capturing group for double-quoted JSON
+                #         strings - loops from (") to next valid (")
+                #         to extract the main content
+                # group 2 for python and C/C++ comments
+                # group 3 for multiline comments
+                pattern = re.compile(r'("(?:\\.|[^"\\])*")|(?:#|//)[^\n]*|/\*[\s\S]*?\*/')
+                # this extract group 1 and if other group (2 or 3),
+                #         sub by empty string
+                cleaned = pattern.sub(lambda m: m.group(1) or "", text)
+                raw_data = json.loads(cleaned)
             if raw_data is None:
                 raise FileNotFoundError("config file not found at:"
                                         f"{valid_path}")

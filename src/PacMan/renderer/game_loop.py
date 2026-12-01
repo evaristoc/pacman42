@@ -1,6 +1,8 @@
 from __future__ import annotations
 import logging
 import pygame
+import textwrap
+import copy
 from pygame import Event
 from types import MethodType
 from typing import TypeVar, Type, Protocol, TYPE_CHECKING
@@ -12,14 +14,18 @@ from src.PacMan.validation_contracts.event_enums import (
 from src.PacMan.game_logic.ingame.characters.ghosts.ghosts import (
     GhostName)
 from src.PacMan.game_logic.gamemanager.game_sm import (
-    IGameState,
-    MainMenuState,
-    InGameState,
-    GameOverPlayerLost,
-    GameOverPlayerWon,
-    PauseMenuState,
-    InstructionsMenuState,
-    HighScoreRegisterState)
+                                            IGameState,
+                                            MainMenuState,
+                                            InGameState,
+                                            GameOverPlayerLost,
+                                            GameOverPlayerWon,
+                                            PauseMenuState,
+                                            InstructionsMenuState,
+                                            HighScoreRegisterState,
+                                            HighScoreMenuState,
+                                            RegisterMenuState,
+                                            RegistrationSuccesState,
+                                            RegistrationFailedState)
 from src.PacMan.renderer.event_handlers import pacman_eh
 if TYPE_CHECKING:  # only required for parameter type assignment
     from src.PacMan.renderer.assets import ImgsAsset, Assets, AssetRegistry
@@ -40,12 +46,6 @@ class IAction(Protocol):
             tick: int
     ) -> None:
         ...
-
-    # def _init_state(
-    #         self,
-    #         gloop: "GameLoop"
-    # ) -> None:
-    #     ...
 
 
 class MainMenuAction(IAction):
@@ -122,6 +122,103 @@ class InstructionMenuAction(IAction):
                     txt_.metadata.x_pos_prop,
                     txt_.metadata.y_pos_prop
                 )
+            b_ = gloop\
+                ._registry\
+                .instructionsmenustate\
+                .img_assets["return"].get_source(
+                    "RETURN"
+                    )
+            if (b_.metadata and b_.metadata.x_pos_prop is not None
+                    and b_.metadata.y_pos_prop is not None):
+                gloop._mlx.pygmlx_put_image_to_window(
+                    b_.img,
+                    b_.metadata.x_pos_prop,
+                    b_.metadata.y_pos_prop
+                )
+        except Exception as err:
+            logger.error(f"FATAL: Exception trying to load menus: {err}")
+            raise SystemExit(1)
+
+
+class LeaderboardMenuAction(IAction):
+    def action(
+            self,
+            gloop: GameLoop,
+            tick: int
+    ) -> None:
+        _ = tick
+        if gloop._statechanged:
+            self._init_state(gloop)
+
+    def _init_state(
+            self,
+            gloop: GameLoop
+    ) -> None:
+        try:
+            snapshot = gloop._glm.view()
+            # snapshot.highscore
+            # if highscore empty, show a message is empty
+            bg_ = gloop._registry.init.img_assets['background']\
+                .get_source('background')
+            gloop._mlx.pygmlx_put_image_to_window(
+                bg_.img,
+                0,
+                0
+            )
+            header = f"     {'rank':<3} | {'username':<20} | {'score':<5}"
+            separator = "     " + "-" * len(header)
+            print(snapshot.highscores.highscores[0])
+            SystemExit(0)
+            # leader_list = [f"{rank:<3} | {username:<10} | {score:05d}"
+            #                for rank, username, score
+            #                in snapshop.highscores]
+            # mock_scores = [
+            #     (1, "Alice", 1500),
+            #     (2, "Bob", 1200),
+            #     (3, "Charlie", 950),
+            # ]
+            # NOTE for size === 750
+            header_txt = "\n".join([header, separator])
+            header_: ImgsAsset = gloop\
+                ._assembler.text_loader_factdispatcher(
+                        "leaderboard",
+                        header_txt,
+                )
+            h_ = header_.get_source("leaderboard")
+            if (snapshot.highscores
+                    and snapshot.highscores.highscores is not None):
+                rank_list = [f"    {hsplayer.rank:<3}"
+                             for hsplayer
+                             in snapshot.highscores.highscores]
+                h_.img.pygput_from_text(
+                    int(gloop._assembler._config.size / 75),
+                    int(gloop._assembler._config.size / 7.5),
+                    "\n".join(rank_list)
+                )
+                user_list = [f"{hsplayer.name:<20}"
+                             for hsplayer
+                             in snapshot.highscores.highscores]
+                h_.img.pygput_from_text(
+                    int(gloop._assembler._config.size / 4.75),
+                    int(gloop._assembler._config.size / 7.5),
+                    "\n".join(user_list)
+                )
+                # h_.metadata.font_size_prop
+                score_list = [f"{' ' * (10 - len(str(hsplayer.score)))}{hsplayer.score}"
+                              for hsplayer
+                              in snapshot.highscores.highscores]
+                h_.img.pygput_from_text(
+                    int(gloop._assembler._config.size / 1.4),
+                    int(gloop._assembler._config.size / 7.5),
+                    "\n".join(score_list)
+                )
+                if (h_.metadata and h_.metadata.x_pos_prop is not None
+                        and h_.metadata.y_pos_prop is not None):
+                    gloop._mlx.pygmlx_put_image_to_window(
+                        h_.img,
+                        h_.metadata.x_pos_prop,
+                        h_.metadata.y_pos_prop
+                    )
             b_ = gloop\
                 ._registry\
                 .instructionsmenustate\
@@ -223,23 +320,162 @@ class RegisterMenuAction(IAction):
             raise SystemExit(1)
 
 
-class GameOverLostAction(IAction):
+class RegistrationStatusAction(IAction):
     def action(
             self,
             gloop: GameLoop,
             tick: int
     ) -> None:
         _ = tick
-        gol_ = gloop._registry\
-            .gameoverplayerlost.img_assets['gameoverlost']\
-                    .get_source('LOST')
-        if (gol_.metadata and gol_.metadata.x_pos_prop is not None
-                and gol_.metadata.y_pos_prop is not None):
+        if gloop._statechanged:
+            self._init_state(gloop)
+        self._update_state(gloop)
+
+    def _init_state(
+            self,
+            gloop: GameLoop
+    ) -> None:
+        try:
+            bg_ = gloop._registry.init.img_assets['background']\
+                .get_source('background')
             gloop._mlx.pygmlx_put_image_to_window(
-                gol_.img,
-                gol_.metadata.x_pos_prop,
-                gol_.metadata.y_pos_prop
+                bg_.img,
+                0,
+                0
             )
+        except Exception as err:
+            logger.error(f"FATAL: Exception trying to load menus: {err}")
+            raise SystemExit(1)
+
+    def _update_state(
+            self,
+            gloop: GameLoop
+    ) -> None:
+        try:
+            snapshot = gloop._glm.view()
+            regstatus_assets = getattr(gloop._registry,
+                                       snapshot.game_state.lower(),
+                                       None)
+            txt_ = regstatus_assets\
+                .img_assets[snapshot.game_state.lower()].get_source(
+                    snapshot.game_state.lower()
+                )
+            if (txt_.metadata and txt_.metadata.x_pos_prop is not None
+                    and txt_.metadata.y_pos_prop is not None):
+                txt_.img.pygput_from_text(
+                    txt_.metadata.text_x_prop,
+                    txt_.metadata.text_y_prop,
+                    txt_.metadata.text,
+                )
+                gloop._mlx.pygmlx_put_image_to_window(
+                    txt_.img,
+                    txt_.metadata.x_pos_prop,
+                    txt_.metadata.y_pos_prop
+                )
+        except Exception as err:
+            logger.error(f"FATAL: Exception trying to load menus: {err}")
+            raise SystemExit(1)
+
+
+class InputAction(IAction):
+    def action(
+            self,
+            gloop: GameLoop,
+            tick: int
+    ) -> None:
+        if gloop._statechanged:
+            self._init_state(gloop)
+        else:
+            self._update_state(gloop, tick)
+
+    def _init_state(
+            self,
+            gloop: GameLoop
+    ) -> None:
+        try:
+            # snapshot.highscore
+            # if highscore empty, show a message is empty
+            bg_ = gloop._registry.init.img_assets['background']\
+                .get_source('background')
+            gloop._mlx.pygmlx_put_image_to_window(
+                bg_.img,
+                0,
+                0
+            )
+        except Exception as err:
+            logger.error(f"FATAL: Exception trying to load menus: {err}")
+            raise SystemExit(1)
+
+    def _update_state(
+            self,
+            gloop: GameLoop,
+            tick: int
+    ) -> None:
+        _ = tick
+        try:
+            snapshot = gloop._glm.view()
+            entry_ = gloop\
+                ._registry\
+                .registermenustate\
+                .img_assets["input_entry"].get_source(
+                    "input_entry"
+                )
+            if (entry_.metadata and entry_.metadata.x_pos_prop is not None
+                and entry_.metadata.y_pos_prop is not None
+                    and snapshot.registration.payload != entry_.metadata.text):
+                # print(entry_.metadata)
+                # print(('_' if tick % 15 else ''))
+                for y in range(entry_.img.height):
+                    for x in range(entry_.img.width):
+                        entry_.img.pygput_pixel(
+                            x,
+                            y,
+                            entry_.metadata.bg_color
+                        )
+                gloop._mlx.pygmlx_put_image_to_window(
+                    entry_.img,
+                    entry_.metadata.x_pos_prop,
+                    entry_.metadata.y_pos_prop
+                )
+                entry_.img.pygput_from_text(
+                    entry_.metadata.text_x_prop,
+                    entry_.metadata.text_y_prop,
+                    snapshot.registration.payload + '_'
+                    # snapshot.registration.payload + ('_' if tick % 15 else ''),
+                )
+                entry_.metadata.text = snapshot.registration.payload
+                gloop._mlx.pygmlx_put_image_to_window(
+                    entry_.img,
+                    entry_.metadata.x_pos_prop,
+                    entry_.metadata.y_pos_prop
+                )
+            msg_ = copy.deepcopy(
+                        gloop
+                        ._registry
+                        .registermenustate
+                        .img_assets["input_msg"].get_source(
+                            "input_msg"
+                        ))
+            if (msg_.metadata and msg_.metadata.x_pos_prop is not None
+                    and msg_.metadata.y_pos_prop is not None):
+                txt = "".join([t + '\n' for t in
+                               textwrap.wrap(
+                                             snapshot.registration.message,
+                                             int(len(snapshot.registration.message)/4))])
+                print(txt)
+                msg_.img.pygput_from_text(
+                    2,
+                    0,
+                    txt,
+                )
+                gloop._mlx.pygmlx_put_image_to_window(
+                    msg_.img,
+                    msg_.metadata.x_pos_prop,
+                    msg_.metadata.y_pos_prop
+                )
+        except Exception as err:
+            logger.error(f"FATAL: Exception trying to load menus: {err}")
+            raise SystemExit(1)
 
 
 class GameOverWonAction(IAction):
@@ -252,6 +488,25 @@ class GameOverWonAction(IAction):
         gow_ = gloop._registry\
             .gameoverplayerwon.img_assets['gameoverwon']\
                     .get_source('WON')
+        if (gow_.metadata and gow_.metadata.x_pos_prop is not None
+                and gow_.metadata.y_pos_prop is not None):
+            gloop._mlx.pygmlx_put_image_to_window(
+                gow_.img,
+                gow_.metadata.x_pos_prop,
+                gow_.metadata.y_pos_prop
+            )
+
+
+class GameOverLostAction(IAction):
+    def action(
+            self,
+            gloop: GameLoop,
+            tick: int
+    ) -> None:
+        _ = tick
+        gow_ = gloop._registry\
+            .gameoverplayerlost.img_assets['gameoverlost']\
+                    .get_source('LOST')
         if (gow_.metadata and gow_.metadata.x_pos_prop is not None
                 and gow_.metadata.y_pos_prop is not None):
             gloop._mlx.pygmlx_put_image_to_window(
@@ -522,7 +777,11 @@ HANDLER_REGISTRY: dict[Type[IGameState], Type[IAction]] = {
     GameOverPlayerWon: GameOverWonAction,
     HighScoreRegisterState: RegisterMenuAction,
     PauseMenuState: PauseMenuAction,
-    InstructionsMenuState: InstructionMenuAction
+    InstructionsMenuState: InstructionMenuAction,
+    HighScoreMenuState: LeaderboardMenuAction,
+    RegisterMenuState: InputAction,
+    RegistrationFailedState: RegistrationStatusAction,
+    RegistrationSuccesState: RegistrationStatusAction
 }
 
 
@@ -549,9 +808,9 @@ class GameLoop:
         # ### introducing the game logic manager .view() function ###
         snapshot = self._glm.view()
         if isinstance(self._glm.state, IGameState):
-            if (self._glm.state.__class__.__name__.lower()
+            if (snapshot.game_state.lower()
                     != self._currentstate):
-                self._currentstate = self._glm.state.__class__.__name__.lower()
+                self._currentstate = snapshot.game_state.lower()
                 self._statechanged = True
             if snapshot.player.level != self._currentlevel:
                 self._currentlevel = snapshot.player.level

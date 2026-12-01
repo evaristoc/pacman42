@@ -48,11 +48,15 @@ class PacManApp:
                                             InstructionMenuEvents,
                                             GameOverPlayerLostEvents,
                                             GameOverPlayerWonEvents,
-                                            HighScoreRegisterEvents)
+                                            HighScoreMenuEvents,
+                                            HighScoreRegisterEvents,
+                                            RegistrationFailedEvents,
+                                            RegistrationSuccesEvents)
         from src.PacMan.renderer.event_handlers import (
                                                 pacman_eh,
                                                 returns_eh,
-                                                menugeneral_eh
+                                                menugeneral_eh,
+                                                input_eh
                                                 )
         from src.PacMan.game_logic.gamemanager.game_sm import (
                                                 InGameState,
@@ -61,7 +65,11 @@ class PacManApp:
                                                 GameOverPlayerLost,
                                                 GameOverPlayerWon,
                                                 InstructionsMenuState,
-                                                HighScoreRegisterState)
+                                                HighScoreMenuState,
+                                                HighScoreRegisterState,
+                                                RegisterMenuState,
+                                                RegistrationFailedState,
+                                                RegistrationSuccesState)
         from src.PacMan.game_logic.ingame.characters.ghosts.ghosts import (
                                                 GhostName)
         try:
@@ -127,8 +135,8 @@ class PacManApp:
     ^   up arrow == move up
     v   down arrow == move down
 
-    'p' pause game
-    'c' cheat the level
+    'space' pause game
+    'c'     cheat the level
                                         """
                                         )
             instructions_menu: ImgsAsset = self.assembler\
@@ -137,10 +145,26 @@ class PacManApp:
                                         InstructionMenuEvents)
             instructions_menu.event_handler = MethodType(returns_eh,
                                                          instructions_menu)
+            leaderboard_menu: ImgsAsset = self.assembler\
+                .img_loader_factdispatcher(
+                                        "menus/leaderboard",
+                                        HighScoreMenuEvents)
+            leaderboard: ImgsAsset = self.assembler\
+                .text_loader_factdispatcher(
+                                    "leaderboard_table",
+                                    f"{'username':<10} | {'score':<5}"
+                )
+            leaderboard_menu.event_handler = MethodType(returns_eh,
+                                                        leaderboard_menu)
             register_menu: ImgsAsset = self.assembler\
                 .img_loader_factdispatcher(
                                         "menus/register",
                                         HighScoreRegisterEvents)
+            # register_input: ImgsAsset = self.assembler\
+            #     .text_loader_factdispatcher(
+            #                             "reg_input",
+            #                             "{}_"
+            #     )
             register_menu.event_handler = MethodType(menugeneral_eh,
                                                      register_menu)
             gameoverlost_menu: ImgsAsset = self.assembler\
@@ -151,6 +175,40 @@ class PacManApp:
                 .img_loader_factdispatcher(
                                         "menus/gameoverwon",
                                         GameOverPlayerWonEvents)
+            input_entry: ImgsAsset = self.assembler\
+                .text_loader_factdispatcher(
+                                        "input_entry",
+                                        """
+      _
+                                        """
+                                        )
+            input_msg: ImgsAsset = self.assembler\
+                .text_loader_factdispatcher(
+                                        "input_msg",
+                                        ""
+                                        )
+            input_entry.event_handler = MethodType(input_eh,
+                                                   input_entry)
+            regsuccess: ImgsAsset = self.assembler\
+                .text_loader_factdispatcher(
+                                    "RegistrationSuccesState".lower(),
+                                    """
+      You have been successfully
+                  registered.
+        """)
+            regfailure: ImgsAsset = self.assembler\
+                .text_loader_factdispatcher(
+                                        "RegistrationFailedState".lower(),
+                                        """
+            Your registration
+                  failed.
+
+              Unfortunately
+            your data is lost
+                  :(.
+                                        """
+                                        )
+
             # three lives
             hub_bottom_img: ImgsAsset = self.assembler\
                 .img_loader_factdispatcher(
@@ -202,6 +260,13 @@ class PacManApp:
                     "return": instructions_menu
                 }
             )
+            leaderboard_assets: Assets = Assets(
+                state_name=HighScoreMenuState.__name__,
+                img_assets={
+                    'text': leaderboard,
+                    "return": leaderboard_menu
+                }
+            )
             gameoverlost_assets: Assets = Assets(
                 state_name=GameOverPlayerLost.__name__,
                 img_assets={
@@ -220,15 +285,38 @@ class PacManApp:
                     register_menu.asset_name: register_menu
                 }
             )
+            inputs_assets: Assets = Assets(
+                state_name=RegisterMenuState.__name__,
+                img_assets={
+                    "input_entry": input_entry,
+                    "input_msg": input_msg
+                }
+            )
+            regfailed_assets: Assets = Assets(
+                state_name='RegistrationFailedState'.lower(),
+                img_assets={
+                    'RegistrationFailedState'.lower(): regfailure,
+                }
+            )
+            regsuccess_assets: Assets = Assets(
+                state_name='RegistrationSuccesState'.lower(),
+                img_assets={
+                    'RegistrationSuccesState'.lower(): regsuccess
+                }
+            )
             self.assetregistry = AssetRegistry(
                init=init_assets,
                ingamestate=ingame_assets,
                mainmenustate=main_assets,
                pausemenustate=pause_assets,
                instructionsmenustate=instructions_assets,
+               highscoremenustate=leaderboard_assets,
                gameoverplayerlost=gameoverlost_assets,
                gameoverplayerwon=gameoverwon_assets,
-               highscoreregisterstate=register_assets
+               highscoreregisterstate=register_assets,
+               registermenustate=inputs_assets,
+               registrationsuccesstate=regsuccess_assets,
+               registrationfailedstate=regfailed_assets
             )
         except Exception as err:
             logger.exception(err)

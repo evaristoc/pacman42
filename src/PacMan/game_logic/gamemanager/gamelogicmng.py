@@ -135,4 +135,3 @@ def test() -> None:
     glm.update_logic(events=None)
     snapshot = glm.view()
     print(snapshot.game_state)
-
