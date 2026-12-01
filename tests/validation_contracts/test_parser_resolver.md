@@ -1,23 +1,23 @@
 # DataProcessor — Unit Test Design
-**IN**: src\PacMan\validation_contracts\parser.py
-**METHOD**: resolve_and_validate()
+* **IN**: src\PacMan\validation_contracts\parser.py
+* **METHOD**: resolve_and_validate()
 
 ## Revision
--: unchanged
-m: modified
-a: added
-r: removed
+* -: unchanged
+* m: modified
+* a: added
+* r: removed
 
 Test Levels:
-    - **Unit**: Tests the method in isolation, using mocks where necessary (synthetic inputs are relevant).
-    - **Integration**: Tests the interaction between JSON, kwargs and Pydantic.
+    * **Unit**: Tests the method in isolation, using mocks where necessary (synthetic inputs are relevant).
+    * **Integration**: Tests the interaction between JSON, kwargs and Pydantic.
 
 Test Techniques:
-    - **Positive**: Verify expected behavior with valid inputs.
-    - **Negative**: Verify behavior with invalid inputs.
-    - **Edge Case**: Test unusual but possible conditions.
-    - **Exception Handling**: Verify exceptions are handled or propagated correctly.
-    - **Parameterized**: Runs the same test with multiple input variations.
+    * **Positive**: Verify expected behavior with valid inputs.
+    * **Negative**: Verify behavior with invalid inputs.
+    * **Edge Case**: Test unusual but possible conditions.
+    * **Exception Handling**: Verify exceptions are handled or propagated correctly.
+    * **Parameterized**: Runs the same test with multiple input variations.
 
 | Behavior | Test Level | Test Technique | How | Status |
 |---|---|---|---|---|

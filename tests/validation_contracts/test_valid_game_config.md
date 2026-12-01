@@ -1,20 +1,20 @@
 # Validation Contracts — Unit Test Design
-**IN**: src\PacMan\validation_contracts\valid_game_config.py
-**CLASSES**: ValidBoardConfig, ValidAppEntriesConfig
+* **IN**: src\PacMan\validation_contracts\valid_game_config.py
+* **CLASSES**: ValidBoardConfig, ValidAppEntriesConfig
 
 ## Revision
--: unchanged
-m: modified
-a: added
-r: removed
+* -: unchanged
+* m: modified
+* a: added
+* r: removed
 
 Test Levels:
-    - **Unit**: Tests custom model behavior independently.
+    * **Unit**: Tests the method in isolation, using mocks where necessary (synthetic inputs are relevant).
 
 Test Techniques:
-    - **Positive**: Verify expected behavior with valid inputs.
-    - **Negative**: Verify behavior with invalid inputs.
-    - **Edge Case**: Test unusual but possible conditions.
+    * **Positive**: Verify expected behavior with valid inputs.
+    * **Negative**: Verify behavior with invalid inputs.
+    * **Edge Case**: Test unusual but possible conditions.
 
 | Behavior | Test Level | Test Technique | How | Status |
 |---|---|---|---|---|
