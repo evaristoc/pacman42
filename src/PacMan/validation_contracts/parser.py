@@ -2,6 +2,7 @@ import re
 import json
 import logging
 from typing import Any
+from pydantic import ValidationError
 from src.PacMan.validation_contracts.valid_game_config import (
                                     ValidAppEntriesConfig)
 
@@ -31,8 +32,13 @@ class DataProcessor:
                 cleaned = pattern.sub(lambda m: m.group(1) or "", text)
                 raw_data = json.loads(cleaned)
             if raw_data is None:
-                raise FileNotFoundError("config file not found at:"
-                                        f"{valid_path}")
+                raise FileNotFoundError(
+                    f"Config file contains null data: {valid_path}"
+                )
+            if not isinstance(raw_data, dict):
+                raise ValueError(
+                    f"Invalid configuration format: expected a dictionary at {valid_path}"
+                )
             return raw_data
         except (json.JSONDecodeError, KeyError):
             logger.critical("FATAL: unable to load config json.")
@@ -79,5 +85,10 @@ class DataProcessor:
                 payload[model_name] = submodel_payload
         try:
             return ValidAppEntriesConfig(**payload)
+        except ValidationError as exc:
+            logger.error(
+                "DataProcessor.resolve_and_validate() failed: "
+                "Configuration validation failed: %s", exc)
+            raise
         except Exception:
             raise
