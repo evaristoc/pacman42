@@ -3,10 +3,11 @@
 * **CLASSES**: ValidBoardConfig, ValidAppEntriesConfig
 
 ## Revision
-* -: unchanged
-* m: modified
-* a: added
-* r: removed
+* Status:
+    * -: unchanged
+    * m: modified
+    * a: added
+    * r: removed
 
 * Test Levels:
     * **Unit**: Tests the method in isolation, using mocks where necessary (synthetic inputs are relevant).
