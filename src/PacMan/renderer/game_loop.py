@@ -167,15 +167,6 @@ class LeaderboardMenuAction(IAction):
             )
             header = f"     {'rank':<3} | {'username':<20} | {'score':<5}"
             separator = "     " + "-" * len(header)
-            # leader_list = [f"{rank:<3} | {username:<10} | {score:05d}"
-            #                for rank, username, score
-            #                in snapshop.highscores]
-            # mock_scores = [
-            #     (1, "Alice", 1500),
-            #     (2, "Bob", 1200),
-            #     (3, "Charlie", 950),
-            # ]
-            # NOTE for size === 750
             header_txt = "\n".join([header, separator])
             header_: ImgsAsset = gloop\
                 ._assembler.text_loader_factdispatcher(

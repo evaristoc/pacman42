@@ -21,8 +21,6 @@ class BoardDrawerEngine:
         "walls": 0x0101F2,
     }
 
-    BOTTOMPARTSCREEN = 5
-
     def __init__(self) -> None:
         self._size: int = 0
         self._nb_cells: int = 0
@@ -62,6 +60,10 @@ class BoardDrawerEngine:
         self.__cell_center = (
             self.__interior_cell_size - 2 * self.__padding
         )
+        self.bottompartscreen = config.hub_panels_prop
+        self.bg_color = config.bg_color
+        self.pellet_color = config.pellet_color
+        self.walls_color = config.walls_color
 
     def init_engine(self) -> PyGMiniLibXEmulator:
         if self._size is not None:
@@ -124,7 +126,7 @@ class BoardDrawerEngine:
 
     @property
     def bottom_h(self) -> int:
-        return int(self.corrected_size[0] / self.BOTTOMPARTSCREEN)
+        return int(self.corrected_size[0] / self.bottompartscreen)
 
     @property
     def margin(self) -> int:
@@ -179,7 +181,7 @@ class BoardDrawerEngine:
                     self.__draw_cell_walls(
                         target_img,
                         cast(Tile, c),
-                        elements["walls"]
+                        self.walls_color
                     )
                     self.draw_cell_interior(
                         target_img,
@@ -209,7 +211,9 @@ class BoardDrawerEngine:
                         and start_y + dy < self.__corrected_size):
                     target_img.pygput_pixel(start_x + dx, start_y + dy, color)
         if cell.pellet_state.value == 1 or cell.pellet_state.value == 2:
-            self.__draw_pellet(target_img, cell, color=0xffffff)
+            self.__draw_pellet(target_img,
+                               cell,
+                               color=self.pellet_color)
 
     def __draw_pellet(
             self,
