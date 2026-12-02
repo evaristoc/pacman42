@@ -167,8 +167,6 @@ class LeaderboardMenuAction(IAction):
             )
             header = f"     {'rank':<3} | {'username':<20} | {'score':<5}"
             separator = "     " + "-" * len(header)
-            print(snapshot.highscores.highscores[0])
-            SystemExit(0)
             # leader_list = [f"{rank:<3} | {username:<10} | {score:05d}"
             #                for rank, username, score
             #                in snapshop.highscores]
@@ -212,13 +210,13 @@ class LeaderboardMenuAction(IAction):
                     int(gloop._assembler._config.size / 7.5),
                     "\n".join(score_list)
                 )
-                if (h_.metadata and h_.metadata.x_pos_prop is not None
-                        and h_.metadata.y_pos_prop is not None):
-                    gloop._mlx.pygmlx_put_image_to_window(
-                        h_.img,
-                        h_.metadata.x_pos_prop,
-                        h_.metadata.y_pos_prop
-                    )
+            if (h_.metadata and h_.metadata.x_pos_prop is not None
+                    and h_.metadata.y_pos_prop is not None):
+                gloop._mlx.pygmlx_put_image_to_window(
+                    h_.img,
+                    h_.metadata.x_pos_prop,
+                    h_.metadata.y_pos_prop
+                )
             b_ = gloop\
                 ._registry\
                 .instructionsmenustate\
@@ -495,6 +493,7 @@ class GameOverWonAction(IAction):
                 gow_.metadata.x_pos_prop,
                 gow_.metadata.y_pos_prop
             )
+        gloop._currentlevel = 0
 
 
 class GameOverLostAction(IAction):
@@ -514,6 +513,7 @@ class GameOverLostAction(IAction):
                 gow_.metadata.x_pos_prop,
                 gow_.metadata.y_pos_prop
             )
+        gloop._currentlevel = 0
 
 
 class PlayingAction(IAction):
@@ -524,10 +524,10 @@ class PlayingAction(IAction):
             gloop: GameLoop,
             tick: int
     ) -> None:
-        if gloop._levelchanged:
-            self._get_newlevel(gloop)
         if gloop._statechanged:
             self._init_state(gloop)
+        if gloop._levelchanged:
+            self._get_newlevel(gloop)
         self._update_state(gloop, tick)
 
     def _get_newlevel(
@@ -546,10 +546,10 @@ class PlayingAction(IAction):
         gloop._assembler._config = gloop._assembler._config.model_copy(
             update={"nb_cells": nb_cells})
         gloop._assembler.init_drawer()
-        board_: ImgsAsset = gloop._assembler\
-            .img_loader_factdispatcher(
-                "board",
-                gloop._assembler.drawer)
+        # board_: ImgsAsset = gloop._assembler\
+        #     .img_loader_factdispatcher(
+        #         "board",
+        #         gloop._assembler.drawer)
         ghosts_: ImgsAsset = gloop._assembler\
             .img_loader_factdispatcher(
                 "ghosts",
@@ -560,7 +560,7 @@ class PlayingAction(IAction):
                 InGameEvents)
         pacman_.event_handler = MethodType(pacman_eh, pacman_)
         assets = gloop._registry.ingamestate
-        assets.img_assets['board'] = board_
+        # assets.img_assets['board'] = board_
         assets.img_assets['ghosts'] = ghosts_
         assets.img_assets['pacman'] = pacman_
         self._init_state(gloop)
@@ -579,6 +579,13 @@ class PlayingAction(IAction):
         assets = gloop._registry.ingamestate
         snapshot: GLMSnapshot = gloop._glm.view()
         # print(assets.img_assets["board"].sources)
+        # board_ = assets.img_assets["board"].get_source('board')
+        assets = gloop._registry.ingamestate
+        board_asset: ImgsAsset = gloop._assembler\
+            .img_loader_factdispatcher(
+                "board",
+                gloop._assembler.drawer)
+        assets.img_assets['board'] = board_asset
         board_ = assets.img_assets["board"].get_source('board')
         if snapshot.session:
             gloop._assembler.drawer.draw(
@@ -657,6 +664,7 @@ class PlayingAction(IAction):
                     snapshot.session.pacman.next_tile,
                     0xff000000
                 )
+                # assets.img_assets["board"].sources['board'] = board_
                 if (board_.metadata and board_.metadata.x_pos_prop is not None
                         and board_.metadata.y_pos_prop is not None):
                     gloop._mlx.pygmlx_put_image_to_window(
