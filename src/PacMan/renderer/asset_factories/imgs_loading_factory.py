@@ -32,7 +32,8 @@ class ImageLoader(ABC):
     def load(self,
              folder: str,
              assembler: 'RendererAssembler',
-             configurator: ConfiguratorT | None = None) -> ImgsAsset:
+             configurator: ConfiguratorT | None = None
+             ) -> ImgsAsset:
         """The specific implementation of the loading logic."""
         pass
 

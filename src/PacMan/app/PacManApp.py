@@ -49,9 +49,7 @@ class PacManApp:
                                             GameOverPlayerLostEvents,
                                             GameOverPlayerWonEvents,
                                             HighScoreMenuEvents,
-                                            HighScoreRegisterEvents,
-                                            RegistrationFailedEvents,
-                                            RegistrationSuccesEvents)
+                                            HighScoreRegisterEvents)
         from src.PacMan.renderer.event_handlers import (
                                                 pacman_eh,
                                                 returns_eh,
@@ -67,9 +65,7 @@ class PacManApp:
                                                 InstructionsMenuState,
                                                 HighScoreMenuState,
                                                 HighScoreRegisterState,
-                                                RegisterMenuState,
-                                                RegistrationFailedState,
-                                                RegistrationSuccesState)
+                                                RegisterMenuState)
         from src.PacMan.game_logic.ingame.characters.ghosts.ghosts import (
                                                 GhostName)
         try:
