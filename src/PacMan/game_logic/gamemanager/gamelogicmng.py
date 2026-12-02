@@ -32,14 +32,12 @@ class GLMSnapshot:
 class GameLogicManager:
     def __init__(self, *,
                  databasemng: DatabaseManager,
-                 friendly_ghosts: bool = False,
-                 level_skip: bool = False,
+                 cheating: bool = False,
                  start_state: Callable[["GameLogicManager"],
                                        IGameState] = InGameState,
                  ) -> None:
         self.ticks: int = 0
-        self.friendly_ghosts: bool = friendly_ghosts
-        self.level_skip: bool = level_skip
+        self.cheating: bool = cheating
         self.player = Player()
         self.scoremng = ScoreManager(self.player)
         self.dbm: DatabaseManager = databasemng
@@ -87,7 +85,7 @@ class GameLogicManager:
         return create_new_session(self.player.level,
                                   self.scoremng,
                                   self.player,
-                                  self.friendly_ghosts)
+                                  self.cheating)
 
     def reset_player(self) -> None:
         self.player = Player()
