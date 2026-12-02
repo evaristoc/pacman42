@@ -62,7 +62,7 @@ class BackgroundLoader(ImageLoader):
         metadata: ImgMetadata = ImgMetadata(
                 x_pos_prop=0,
                 y_pos_prop=0,
-                bg_color=0xff000000
+                bg_color=assembler._config.bg_color
             )
         source = Source(
             img=PyGMLXImageEmulator(w, h),
