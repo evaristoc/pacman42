@@ -211,7 +211,7 @@ class BoardLoader(ImageLoader):
                     y_pos_prop=(int(assembler.drawer.margin / 2)
                                 + int(assembler._config.size /
                                       assembler._config.hub_panels_prop)),
-                    bg_color=0xFF000000
+                    bg_color=assembler._config.bg_color
                 )
             source = Source(
                 img=PyGMLXImageEmulator(

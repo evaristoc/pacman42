@@ -653,7 +653,7 @@ class PlayingAction(IAction):
                 gloop._assembler.drawer.draw_cell_interior(
                     board_.img,
                     snapshot.session.pacman.next_tile,
-                    0xff000000
+                    gloop._assembler._config.bg_color
                 )
                 # assets.img_assets["board"].sources['board'] = board_
                 if (board_.metadata and board_.metadata.x_pos_prop is not None
