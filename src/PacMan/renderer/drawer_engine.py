@@ -186,7 +186,7 @@ class BoardDrawerEngine:
                     self.draw_cell_interior(
                         target_img,
                         c,
-                        0x000000
+                        self.bg_color
                     )
 
     def draw_cell_interior(

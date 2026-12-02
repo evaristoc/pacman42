@@ -6,6 +6,7 @@ class ValidBoardConfig(BaseModel):
     hub_panels_prop: int = Field(default=5, gt=0, le=5)
     size: int = Field(default=500, ge=500, le=750)
     nb_cells: int = Field(default=10, ge=5, le=15)
+    lives: int = Field(default=3, ge=0, le=10)
     bg_color: int = Field(default=0x000000, ge=0x000000, le=0xFFFFFF)
     walls_color: int = Field(default=0x0101F2, ge=0x000000, le=0xFFFFFF)
     pellet_color: int = Field(default=0xFFFFFF, ge=0x000000, le=0xFFFFFF)
