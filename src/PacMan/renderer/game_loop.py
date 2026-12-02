@@ -167,8 +167,6 @@ class LeaderboardMenuAction(IAction):
             )
             header = f"     {'rank':<3} | {'username':<20} | {'score':<5}"
             separator = "     " + "-" * len(header)
-            print(snapshot.highscores.highscores[0])
-            SystemExit(0)
             # leader_list = [f"{rank:<3} | {username:<10} | {score:05d}"
             #                for rank, username, score
             #                in snapshop.highscores]
@@ -212,13 +210,13 @@ class LeaderboardMenuAction(IAction):
                     int(gloop._assembler._config.size / 7.5),
                     "\n".join(score_list)
                 )
-                if (h_.metadata and h_.metadata.x_pos_prop is not None
-                        and h_.metadata.y_pos_prop is not None):
-                    gloop._mlx.pygmlx_put_image_to_window(
-                        h_.img,
-                        h_.metadata.x_pos_prop,
-                        h_.metadata.y_pos_prop
-                    )
+            if (h_.metadata and h_.metadata.x_pos_prop is not None
+                    and h_.metadata.y_pos_prop is not None):
+                gloop._mlx.pygmlx_put_image_to_window(
+                    h_.img,
+                    h_.metadata.x_pos_prop,
+                    h_.metadata.y_pos_prop
+                )
             b_ = gloop\
                 ._registry\
                 .instructionsmenustate\
