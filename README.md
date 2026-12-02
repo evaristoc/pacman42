@@ -1,19 +1,36 @@
 _This project has been created as part of the 42 curriculum by <login1>[, <login2>[, <login3>[...]]]_
 
-# Title (test)
 
-# Description
-(stacks, etc)
+## Description
+• A “Description” section that clearly presents the project, including its goal and a
+brief overview.
 
-# Instructions
-(setups and dependencies, configurations, installation, folder structure, run)
-(documentation about classes, methods and functions)
+## Instructions
+• An “Instructions” section containing any relevant information about compilation,
+installation, and/or execution.
 
-# Resources
-(documentation, articles, tutorials, etc)
+## Resources
+• A “Resources” section listing classic references related to the topic (documentation, articles, tutorials, etc.), as well as a description of how AI was used —
+specifying for which tasks and which parts of the project.
 
-# Additional Info
-(planning (== timeline), diagrams, theory, algorithms, etc)
+## Configuration
+• A Configuration section explaining the config file structure and default values.
 
-# Changelogs
+## Highscore
+• A Highscore section explaining how the highscore system works and why you
+decided to implement it this way.
+
+## Maze Generation
+• A Maze Generation section explaining how the assigned A-Maze-ing package is
+used to generate mazes.
+
+## Implementation
+• an Implementation section with a technical summary of your implementation.
+
+## Software Architecture
+• A General Software Architecture section, with high-level overview of the software architecture (modules, classes, and their relationships).'
+
+## Project Management
+• A Project Management section, with a brief overview of how you managed the
+project and a link to the dedicated project management directory.
 

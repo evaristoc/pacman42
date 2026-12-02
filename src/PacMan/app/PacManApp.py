@@ -82,9 +82,6 @@ class PacManApp:
                                                self
                                                .assembler
                                                ._config.cheat,
-                                               self
-                                               .assembler
-                                               ._config.level_skip,
                                                MainMenuState)
             self.assembler._config = self.assembler._config.model_copy(
                 update={"nb_cells": MAZE_NR_CELLS,

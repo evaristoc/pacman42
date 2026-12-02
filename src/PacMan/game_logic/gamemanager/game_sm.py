@@ -236,7 +236,7 @@ class InGameState(IGameState):
             return PauseMenuState(self.context)
 
         elif event == InGameEvents.LEVEL_SKIP:
-            if self.context.level_skip:
+            if self.context.cheating:
                 if not self.context.final_level():
                     return self._increment_level()
                 else:
