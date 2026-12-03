@@ -145,7 +145,6 @@ def input_eh(
             msgs[RegisterMenuEvents.REGISTER_NAME] = None
         else:
             # save in payload
-            print(pygame.key.name(event.key))
             char = pygame.key.name(event.key)
             if (char.isascii() and (
                 char.isalnum()

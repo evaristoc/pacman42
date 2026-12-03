@@ -61,46 +61,12 @@ class PyGMiniLibXEmulator:
                                    x: int,
                                    y: int) -> None:
         # Equivalent to mlx_put_image_to_window + screen refresh (flip)
-        # print(type(img))
         surface = pygame.image.frombuffer(img.buffer.tobytes(),
                                           (img.width, img.height),
                                           "RGBA")
         # pygame.image.save(surface, "debug_pygame_surface.png")
         self.screen.blit(surface, (x, y))
         pygame.display.flip()
-
-    # def pygmlx_string_put(self,
-    #                       x: int,
-    #                       y: int,
-    #                       color: int,
-    #                       text: str,
-    #                       ttf: str = 'CONSOLA.TTF') -> None:
-    #     """
-    #     Renders text directly onto the image buffer using Pillow,
-    #     matching your existing image manipulation workflow.
-    #     """
-    #     # Convert integer color (0xRRGGBB) to an RGBA tuple
-    #     r = (color >> 16) & 0xFF
-    #     g = (color >> 8) & 0xFF
-    #     b = color & 0xFF
-    #     a = 255
-    #     # Recreate a Pillow image from your current NumPy buffer
-    #     pil_img = Image.fromarray(self.buffer, mode="RGBA")
-    #     draw = ImageDraw.Draw(pil_img)
-    #     font_path = "../assets/fonts/" + ttf
-    #     font_size = 14
-    #     try:
-    #         font = ImageFont.truetype(font_path, font_size)
-    #     except IOError:
-    #         # Fallback to default if the system path isn't found
-    #         # (Pillow has a built-in bitmap font)
-    #         font = ImageFont.load_default()
-
-    #     # Draw the text onto the image
-    #     draw.text((x, y), text, fill=(r, g, b, a), font=font)
-
-    #     # Sync changes back to your NumPy buffer
-    #     self.buffer = np.array(pil_img, dtype=np.uint8)
 
     def mlx_loop_hook(self,
                       funct_ptr: TLoopHookCB | None,
@@ -114,14 +80,8 @@ class PyGMiniLibXEmulator:
         running = True
         tick = 0
         while running:
-            # event: pygame.event.Event
-            # gameloop.actions(None)
             gameloop.event_queue = pygame.event.get()
             running = gameloop.state_loop(tick)
-            # for event in pygame.event.get():
-            #     if event.type == pygame.QUIT:
-            #         running = False
-            #     # gameloop.actions(event=event)
             if self._loop_hook is not None:
                 result = self._loop_hook(self._loop_param)
                 if result == 0:
@@ -161,16 +121,15 @@ class PyGMLXImageEmulator:
         g: int = (color >> 8) & 0xFF
         b: int = color & 0xFF
         a: int = 255  # Fully opaque default unless an alpha channel is packed
-        # if y > 300 or x > 300:
-        #     return
-        # print("inside put", x, y)
         self.buffer[y, x, RGBA.R] = r
         self.buffer[y, x, RGBA.G] = g
         self.buffer[y, x, RGBA.B] = b
         self.buffer[y, x, RGBA.A] = a
 
     def pygget_data_addr(self) -> tuple[PixelBuffer, int, int]:
-        # Returns raw buffer and line size for direct manipulation
+        """
+        Returns raw buffer and line size for direct manipulation
+        """
         line_size = self.width * 4
         return self.buffer, 32, line_size
 
@@ -262,9 +221,6 @@ class PyGMLXTextEmulator(PyGMLXImageEmulator):
                   text,
                   fill=(r, g, b, a),
                   font=self.font)
-        # print(draw)
-        # print(draw._image.size, draw._image.mode)
-        # draw._image.save("debug_text_output.png")
         self.buffer[:] = np.array(pil_img,
                                   dtype=np.uint8)
 

@@ -267,7 +267,6 @@ class MenuLoader(ImageLoader):
         max_h: int = int(assembler._config.size / (10 + len(_names)))
         try:
             for i, stem in enumerate(_names):
-                print(folder, stem)
                 path = _assets / Path(stem + '.png')
                 if not path.is_file():
                     logger.exception("FATAL: we could not load image"
@@ -346,7 +345,6 @@ class GameOverLoader(ImageLoader):
                 2 * assembler._config.size / assembler._config.hub_panels_prop)
         try:
             for i, stem in enumerate(_names):
-                print(folder, stem)
                 path = _assets / Path(stem + '.png')
                 if not path.is_file():
                     logger.exception("FATAL: we could not load image"
@@ -409,7 +407,6 @@ class ReturnLoader(ImageLoader):
             raise SystemExit(1)
         _assets = assembler.cwd.parent / 'assets' / folder
         try:
-            print(type(configurator))
             _names = getattr(configurator, '_member_names_')[:]
         except Exception as err:
             logger.exception("FATAL: a specific configurator type is required"
@@ -423,7 +420,6 @@ class ReturnLoader(ImageLoader):
                 2 * assembler._config.size / assembler._config.hub_panels_prop)
         try:
             for i, stem in enumerate(_names):
-                print(folder, stem)
                 path = _assets / Path(stem + '.png')
                 if not path.is_file():
                     logger.exception("FATAL: we could not load image"
@@ -484,7 +480,6 @@ class GhostsLoader(ImageLoader):
             raise SystemExit(1)
         _assets = assembler.cwd.parent / 'assets' / folder
         try:
-            # print(folder, vars(configurator))
             _names = getattr(configurator, '_member_names_')[:]
             if configurator is GhostName:
                 _names = _names + ['DEAD', 'POWERUP']
@@ -496,9 +491,7 @@ class GhostsLoader(ImageLoader):
             raise SystemExit(1)
         imgassets: ImgsAsset = ImgsAsset(asset_name=folder.split('/')[-1])
         try:
-            print(assembler.drawer.interior_cell_size)
             for stem in _names:
-                # print(folder, stem)
                 path = _assets / Path(stem + '.png')
                 if not path.is_file():
                     logger.exception("FATAL: we could not load image"
@@ -506,7 +499,6 @@ class GhostsLoader(ImageLoader):
                     raise SystemExit(1)
                 with Image.open(path) as imgf:
                     org_w, org_h = imgf.size
-                # print(fname, org_w)
                 img = PyMLXPNGEmulator(
                             org_w,
                             org_h
@@ -583,7 +575,6 @@ class PacManLoader(ImageLoader):
                         raise SystemExit(1)
                     with Image.open(path) as imgf:
                         org_w, org_h = imgf.size
-                    # print(fname, org_w)
                     img = PyMLXPNGEmulator(
                                 org_w,
                                 org_h
