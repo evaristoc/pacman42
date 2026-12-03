@@ -5,7 +5,7 @@ import textwrap
 import copy
 from pygame import Event
 from types import MethodType
-from typing import TypeVar, Type, Protocol, TYPE_CHECKING
+from typing import TypeVar, Type, Protocol, cast, TYPE_CHECKING
 from src.PacMan.game_logic.gamemanager.gamelogicmng import (
     GameLogicManager,
     GLMSnapshot)
@@ -28,8 +28,15 @@ from src.PacMan.game_logic.gamemanager.game_sm import (
                                             RegistrationFailedState)
 from src.PacMan.renderer.event_handlers import pacman_eh
 if TYPE_CHECKING:  # only required for parameter type assignment
-    from src.PacMan.renderer.assets import ImgsAsset, Assets, AssetRegistry
-    from src.PacMan.renderer.renderer_engine import PyGMiniLibXEmulator
+    from src.PacMan.renderer.assets import (
+                                    TextMetadata,
+                                    Source,
+                                    ImgsAsset,
+                                    Assets,
+                                    AssetRegistry)
+    from src.PacMan.renderer.renderer_engine import (
+                                    PyGMiniLibXEmulator,
+                                    PyGMLXTextEmulator)
     from src.PacMan.renderer.event_handlers import EventMsg
     from src.PacMan.renderer.renderer_assembler import RendererAssembler
 
@@ -174,12 +181,16 @@ class LeaderboardMenuAction(IAction):
                         header_txt,
                 )
             h_ = header_.get_source("leaderboard")
+            h_img = cast(
+                "PyGMLXTextEmulator",
+                h_.img
+            )
             if (snapshot.highscores
                     and snapshot.highscores.highscores is not None):
                 rank_list = [f"    {hsplayer.rank:<3}"
                              for hsplayer
                              in snapshot.highscores.highscores]
-                h_.img.pygput_from_text(
+                h_img.pygput_from_text(
                     int(gloop._assembler._config.size / 75),
                     int(gloop._assembler._config.size / 7.5),
                     "\n".join(rank_list)
@@ -187,16 +198,17 @@ class LeaderboardMenuAction(IAction):
                 user_list = [f"{hsplayer.name:<20}"
                              for hsplayer
                              in snapshot.highscores.highscores]
-                h_.img.pygput_from_text(
+                h_img.pygput_from_text(
                     int(gloop._assembler._config.size / 4.75),
                     int(gloop._assembler._config.size / 7.5),
                     "\n".join(user_list)
                 )
                 # h_.metadata.font_size_prop
-                score_list = [f"{' ' * (10 - len(str(hsplayer.score)))}{hsplayer.score}"
+                score_list = [f"{' ' * (10 - len(str(hsplayer.score)))}"
+                              f"{hsplayer.score}"
                               for hsplayer
                               in snapshot.highscores.highscores]
-                h_.img.pygput_from_text(
+                h_img.pygput_from_text(
                     int(gloop._assembler._config.size / 1.4),
                     int(gloop._assembler._config.size / 7.5),
                     "\n".join(score_list)
@@ -204,7 +216,7 @@ class LeaderboardMenuAction(IAction):
             if (h_.metadata and h_.metadata.x_pos_prop is not None
                     and h_.metadata.y_pos_prop is not None):
                 gloop._mlx.pygmlx_put_image_to_window(
-                    h_.img,
+                    h_img,
                     h_.metadata.x_pos_prop,
                     h_.metadata.y_pos_prop
                 )
@@ -345,19 +357,31 @@ class RegistrationStatusAction(IAction):
             regstatus_assets = getattr(gloop._registry,
                                        snapshot.game_state.lower(),
                                        None)
-            txt_ = regstatus_assets\
-                .img_assets[snapshot.game_state.lower()].get_source(
-                    snapshot.game_state.lower()
-                )
+            txt_: Source
+            if regstatus_assets is not None:
+                txt_ = regstatus_assets\
+                    .img_assets[snapshot.game_state.lower()].get_source(
+                        snapshot.game_state.lower()
+                    )
             if (txt_.metadata and txt_.metadata.x_pos_prop is not None
                     and txt_.metadata.y_pos_prop is not None):
-                txt_.img.pygput_from_text(
-                    txt_.metadata.text_x_prop,
-                    txt_.metadata.text_y_prop,
-                    txt_.metadata.text,
+                txt_img = cast(
+                    "PyGMLXTextEmulator",
+                    txt_.img
                 )
+                txt_metadata = cast(
+                    "TextMetadata",
+                    txt_.metadata
+                )
+                if (txt_metadata.text_x_prop is not None
+                        and txt_metadata.text_y_prop is not None):
+                    txt_img.pygput_from_text(
+                        txt_metadata.text_x_prop,
+                        txt_metadata.text_y_prop,
+                        txt_metadata.text,
+                    )
                 gloop._mlx.pygmlx_put_image_to_window(
-                    txt_.img,
+                    txt_img,
                     txt_.metadata.x_pos_prop,
                     txt_.metadata.y_pos_prop
                 )
@@ -409,36 +433,45 @@ class InputAction(IAction):
                 .img_assets["input_entry"].get_source(
                     "input_entry"
                 )
-            if (entry_.metadata and entry_.metadata.x_pos_prop is not None
-                and entry_.metadata.y_pos_prop is not None
-                    and snapshot.registration.payload != entry_.metadata.text):
-                # print(entry_.metadata)
-                # print(('_' if tick % 15 else ''))
-                for y in range(entry_.img.height):
-                    for x in range(entry_.img.width):
-                        entry_.img.pygput_pixel(
-                            x,
-                            y,
-                            entry_.metadata.bg_color
-                        )
+            entry_img = cast(
+                "PyGMLXTextEmulator",
+                entry_.img
+            )
+            entry_metadata = cast(
+                "TextMetadata",
+                entry_.metadata
+            )
+            if (entry_metadata and entry_metadata.x_pos_prop is not None
+                and entry_metadata.y_pos_prop is not None
+                and snapshot.registration is not None
+                    and snapshot.registration.payload != entry_metadata.text):
+                if entry_metadata.bg_color is not None:
+                    for y in range(entry_img.height):
+                        for x in range(entry_img.width):
+                            entry_img.pygput_pixel(
+                                x,
+                                y,
+                                entry_metadata.bg_color
+                            )
                 gloop._mlx.pygmlx_put_image_to_window(
-                    entry_.img,
-                    entry_.metadata.x_pos_prop,
-                    entry_.metadata.y_pos_prop
+                    entry_img,
+                    entry_metadata.x_pos_prop,
+                    entry_metadata.y_pos_prop
                 )
-                entry_.img.pygput_from_text(
-                    entry_.metadata.text_x_prop,
-                    entry_.metadata.text_y_prop,
-                    snapshot.registration.payload + '_'
-                    # snapshot.registration.payload + ('_' if tick % 15 else ''),
-                )
-                entry_.metadata.text = snapshot.registration.payload
+                if (entry_metadata.text_x_prop is not None
+                        and entry_metadata.text_y_prop is not None):
+                    entry_img.pygput_from_text(
+                        entry_metadata.text_x_prop,
+                        entry_metadata.text_y_prop,
+                        snapshot.registration.payload + '_'
+                    )
+                entry_metadata.text = snapshot.registration.payload
                 gloop._mlx.pygmlx_put_image_to_window(
-                    entry_.img,
-                    entry_.metadata.x_pos_prop,
-                    entry_.metadata.y_pos_prop
+                    entry_img,
+                    entry_metadata.x_pos_prop,
+                    entry_metadata.y_pos_prop
                 )
-            msg_ = copy.deepcopy(
+            msg_: Source = copy.deepcopy(
                         gloop
                         ._registry
                         .registermenustate
@@ -446,19 +479,27 @@ class InputAction(IAction):
                             "input_msg"
                         ))
             if (msg_.metadata and msg_.metadata.x_pos_prop is not None
-                    and msg_.metadata.y_pos_prop is not None):
+                and msg_.metadata.y_pos_prop is not None
+                    and snapshot.registration is not None):
                 txt = "".join([t + '\n' for t in
                                textwrap.wrap(
                                              snapshot.registration.message,
-                                             int(len(snapshot.registration.message)/4))])
-                print(txt)
-                msg_.img.pygput_from_text(
+                                             int(
+                                                 len(
+                                                     snapshot
+                                                     .registration
+                                                     .message)/4
+                                                     ))])
+                msg_img = cast(
+                    "PyGMLXTextEmulator",
+                    msg_.img)
+                msg_img.pygput_from_text(
                     2,
                     0,
                     txt,
                 )
                 gloop._mlx.pygmlx_put_image_to_window(
-                    msg_.img,
+                    msg_img,
                     msg_.metadata.x_pos_prop,
                     msg_.metadata.y_pos_prop
                 )
@@ -569,8 +610,6 @@ class PlayingAction(IAction):
         )
         assets = gloop._registry.ingamestate
         snapshot: GLMSnapshot = gloop._glm.view()
-        # print(assets.img_assets["board"].sources)
-        # board_ = assets.img_assets["board"].get_source('board')
         assets = gloop._registry.ingamestate
         board_asset: ImgsAsset = gloop._assembler\
             .img_loader_factdispatcher(
@@ -591,7 +630,6 @@ class PlayingAction(IAction):
                 board_.metadata.y_pos_prop
             )
         level = gloop._glm.scoremng.player.level
-        print(level)
         hub_bottom: ImgsAsset = gloop._assembler.text_loader_factdispatcher(
             "bottom_hub",
             "Level: {:>3}".format(str(level)),
@@ -702,11 +740,9 @@ class PlayingAction(IAction):
                 direction = [key.name
                              for key in pacman_steps
                              if pacman_steps[key] == pD][0]
-                # print(direction)
                 p_animations = assets.img_assets["pacman"]\
                     .get_animation(direction)
                 p_nextmove = p_animations.pop()
-                # print(pm)
                 gloop._mlx.pygmlx_put_image_to_window(
                     p_nextmove.img,
                     gloop._assembler.drawer.next_char_coord(
@@ -814,7 +850,6 @@ class GameLoop:
             if snapshot.player.level != self._currentlevel:
                 self._currentlevel = snapshot.player.level
                 self._levelchanged = True
-            # print(self._statechanged)
             self._get_action(state=self._glm.state)().action(
                 self,
                 tick

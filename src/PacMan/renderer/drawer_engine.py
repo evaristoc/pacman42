@@ -248,15 +248,11 @@ class BoardDrawerEngine:
         """Draw visible walls of a cell based on wall flags."""
         x_cell = cell.cell_position_x
         y_cell = cell.cell_position_y
-        # print("in draw cell walls", x_cell, y_cell)
         total = self.__total_cell_size
         wall = self.__wall_thickness
         inter = self.__interior_cell_size
-        # start_x = x_cell * inter + (2 * wall - wall) * x_cell
-        # start_y = y_cell * inter + (2 * wall - wall) * y_cell
         start_x = x_cell * (total - wall)
         start_y = y_cell * (total - wall)
-        # print(start_x)
         if cell.wall_north.value != 1:
             for dx in range(total):
                 for dy in range(wall):

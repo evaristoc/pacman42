@@ -26,7 +26,8 @@ class DataProcessor:
                 #         to extract the main content
                 # group 2 for python and C/C++ comments
                 # group 3 for multiline comments
-                pattern = re.compile(r'("(?:\\.|[^"\\])*")|(?:#|//)[^\n]*|/\*[\s\S]*?\*/')
+                pattern = re.compile(
+                    r'("(?:\\.|[^"\\])*")|(?:#|//)[^\n]*|/\*[\s\S]*?\*/')
                 # this extract group 1 and if other group (2 or 3),
                 #         sub by empty string
                 cleaned = pattern.sub(lambda m: m.group(1) or "", text)
@@ -37,7 +38,8 @@ class DataProcessor:
                 )
             if not isinstance(raw_data, dict):
                 raise ValueError(
-                    f"Invalid configuration format: expected a dictionary at {valid_path}"
+                    "Invalid configuration format: expected a dictionary at"
+                    f"{valid_path}"
                 )
             return raw_data
         except (json.JSONDecodeError, KeyError):

@@ -125,7 +125,7 @@ class MsgTextLoader(TextLoader):
             tot_h = tot_w + 2 * hub
             font_size = int(assembler._config.size /
                             metadata.font_size_prop)
-            h = int(30 * font_size)
+            h = int(15 * font_size)
             w = int(tot_w * 2 / 3)
             above_fontsize = int(assembler._config.size / 23)
             metadata.x_pos_prop = int(tot_w / 2) - int(w / 2)
@@ -149,11 +149,6 @@ class MsgTextLoader(TextLoader):
                         y,
                         metadata.bg_color
                     )
-        # if isinstance(source.img, PyGMLXTextEmulator):
-        #     source.img.pygput_from_text(
-        #                         metadata.text_x_prop,
-        #                         metadata.text_y_prop,
-        #                         metadata.text)
         imgasset.sources.update(
             {
                 folder: source,

@@ -1,4 +1,4 @@
-from pydantic import Field, BaseModel, model_validator, field_validator
+from pydantic import Field, BaseModel, model_validator
 
 
 class ValidBoardConfig(BaseModel):

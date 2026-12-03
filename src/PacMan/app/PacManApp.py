@@ -94,14 +94,10 @@ class PacManApp:
                 .img_loader_factdispatcher(
                                         "board",
                                         None)
-            print(board)
             ghosts: ImgsAsset = self.assembler\
                 .img_loader_factdispatcher(
                                         "ghosts",
                                         GhostName)
-            print(ghosts)
-        # finally:
-        #     sys.exit(1)
             pacman: ImgsAsset = self.assembler\
                 .img_loader_factdispatcher(
                                         "pacman",

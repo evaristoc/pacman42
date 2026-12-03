@@ -100,4 +100,3 @@ class AssetRegistry:
     highscoreregisterstate: Assets = field(default_factory=Assets)
     registrationsuccesstate: Assets = field(default_factory=Assets)
     registrationfailedstate: Assets = field(default_factory=Assets)
-
