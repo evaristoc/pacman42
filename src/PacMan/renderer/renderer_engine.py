@@ -21,7 +21,7 @@ class PyGMiniLibXEmulator:
     def __init__(self,
                  width: int,
                  height: int,
-                 title: str = "Pygame MiniLibX Emulator") -> None:
+                 title: str = "Pocket Pac-man") -> None:
         pygame.init()
         self.width = width
         self.height = height
