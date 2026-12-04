@@ -1,7 +1,10 @@
+"""This module defines validation models for application configuration."""
+
 from pydantic import Field, BaseModel, model_validator
 
 
 class ValidBoardConfig(BaseModel):
+    """Validation model for game board configuration."""
     cheat: bool = Field(default=False)
     hub_panels_prop: int = Field(default=5, gt=0, le=5)
     size: int = Field(default=500, ge=500, le=750)
@@ -11,17 +14,23 @@ class ValidBoardConfig(BaseModel):
     walls_color: int = Field(default=0x0101F2, ge=0x000000, le=0xFFFFFF)
     pellet_color: int = Field(default=0xFFFFFF, ge=0x000000, le=0xFFFFFF)
 
-    # @field_validator('pellet_color', mode="after")
-    # def convert_pellet_color(self, v: str) -> int:
-    #     return int(v, 16)
-
 
 class ValidAppEntriesConfig(BaseModel):
+    """Main validation model for application configuration."""
     board: ValidBoardConfig
 
     @model_validator(mode='before')
     @classmethod
     def assemble_sub_configs(cls, data: dict) -> dict:
+        """
+        Assembles and converts sub-configurations before validation.
+
+        Args:
+            data: The raw configuration data.
+
+        Returns:
+            The assembled configuration dictionary.
+        """
         if "board" not in data:
             data["board"] = {
                 "cheat": data.get("cheat"),

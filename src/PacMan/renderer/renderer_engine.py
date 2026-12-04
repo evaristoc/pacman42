@@ -1,3 +1,11 @@
+"""
+Module providing emulation for MinilibX-like graphics operations using Pygame.
+
+This module encapsulates low-level graphical operations such as window
+creation, image handling, and text rendering, simulating the behavior
+of the MinilibX library commonly used in such projects.
+"""
+
 import pygame
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -11,6 +19,7 @@ PixelBuffer: TypeAlias = np.ndarray
 
 
 class RGBA(IntEnum):
+    """Enumeration for RGBA channel indices."""
     R = 0
     G = 1
     B = 2
@@ -18,10 +27,34 @@ class RGBA(IntEnum):
 
 
 class PyGMiniLibXEmulator:
+    """
+    Emulator class for the MinilibX graphics library.
+
+    Provides a simplified interface for window management, image display,
+    and event looping by wrapping Pygame functionalities.
+
+    Attributes:
+        width: Width of the emulator window.
+        height: Height of the emulator window.
+        screen: Pygame surface representing the window.
+        view_w: Viewport width.
+        view_h: Viewport height.
+        _loop_hook: Optional callback for the main loop.
+        _loop_param: Parameter passed to the loop hook.
+    """
+
     def __init__(self,
                  width: int,
                  height: int,
                  title: str = "Pocket Pac-man") -> None:
+        """
+        Initialize the graphics emulator.
+
+        Args:
+            width: Width of the window.
+            height: Height of the window.
+            title: Title of the window (default "Pocket Pac-man").
+        """
         pygame.init()
         self.width = width
         self.height = height
@@ -36,13 +69,31 @@ class PyGMiniLibXEmulator:
     def pygmlx_new_image(self,
                          width: int,
                          height: int) -> 'PyGMLXImageEmulator':
-        # Equivalent to mlx_new_image + mlx_get_data_addr
+        """
+        Create a new blank image buffer.
+
+        Args:
+            width: Width of the image.
+            height: Height of the image.
+
+        Returns:
+            PyGMLXImageEmulator instance.
+        """
         return PyGMLXImageEmulator(width, height)
 
     def pygmlx_new_png_image(self,
                              width: int,
                              height: int) -> 'PyMLXPNGEmulator':
-        # Equivalent to mlx_new_image + mlx_get_data_addr
+        """
+        Create a new image buffer for PNG loading.
+
+        Args:
+            width: Width of the image.
+            height: Height of the image.
+
+        Returns:
+            PyMLXPNGEmulator instance.
+        """
         return PyMLXPNGEmulator(width, height)
 
     def pygmlx_new_text_image(self,
@@ -50,6 +101,18 @@ class PyGMiniLibXEmulator:
                               height: int,
                               font: int = 16,
                               color: int = 0xFFF) -> 'PyGMLXTextEmulator':
+        """
+        Create a new text image buffer.
+
+        Args:
+            width: Width of the text area.
+            height: Height of the text area.
+            font: Font size (default 16).
+            color: Text color in hex (default 0xFFF).
+
+        Returns:
+            PyGMLXTextEmulator instance.
+        """
         return PyGMLXTextEmulator(
             width=width,
             height=height,
@@ -60,11 +123,17 @@ class PyGMiniLibXEmulator:
                                    img: 'PyGMLXImageEmulator',
                                    x: int,
                                    y: int) -> None:
-        # Equivalent to mlx_put_image_to_window + screen refresh (flip)
+        """
+        Draw an image buffer to the window surface.
+
+        Args:
+            img: Image to draw.
+            x: X-coordinate position.
+            y: Y-coordinate position.
+        """
         surface = pygame.image.frombuffer(img.buffer.tobytes(),
                                           (img.width, img.height),
                                           "RGBA")
-        # pygame.image.save(surface, "debug_pygame_surface.png")
         self.screen.blit(surface, (x, y))
         pygame.display.flip()
 
@@ -72,10 +141,23 @@ class PyGMiniLibXEmulator:
                       funct_ptr: TLoopHookCB | None,
                       param: Any = None
                       ) -> None:
+        """
+        Set the loop hook callback.
+
+        Args:
+            funct_ptr: Callable hook function.
+            param: Parameter to pass to the hook.
+        """
         self._loop_hook = funct_ptr
         self._loop_param = param
 
     def pygmlx_loop(self, gameloop: GameLoop) -> None:
+        """
+        Start the game main loop.
+
+        Args:
+            gameloop: GameLoop object managing state.
+        """
         clock: pygame.time.Clock = pygame.time.Clock()
         running = True
         tick = 0
@@ -91,14 +173,28 @@ class PyGMiniLibXEmulator:
 
 
 class PyGMLXImageEmulator:
+    """
+    Emulator class for image data buffers.
+
+    Attributes:
+        width: Image width.
+        height: Image height.
+        buffer: NumPy array holding RGBA pixel data.
+    """
+
     def __init__(self,
                  width: int,
                  height: int
                  ) -> None:
+        """
+        Initialize the image emulator.
+
+        Args:
+            width: Width of the buffer.
+            height: Height of the buffer.
+        """
         self.width = width
         self.height = height
-        # Raw pixel buffer layout: height x width x 4 (RGBA)
-        # Raw pixel buffer: height x width x 4 (RGBA)
         self.buffer = np.zeros((self.height,
                                 self.width,
                                 4), dtype=np.uint8)
@@ -108,6 +204,18 @@ class PyGMLXImageEmulator:
                  y: int,
                  start_x: int,
                  start_y: int) -> bool:
+        """
+        Check if coordinates are within this image area.
+
+        Args:
+            x: X-coordinate to check.
+            y: Y-coordinate to check.
+            start_x: X-offset of image.
+            start_y: Y-offset of image.
+
+        Returns:
+            True if (x, y) is inside, False otherwise.
+        """
         return (
             start_x <= x < start_x + self.width
             and start_y <= y < start_y + self.height
@@ -117,10 +225,18 @@ class PyGMLXImageEmulator:
                      x: int,
                      y: int,
                      color: int) -> None:
+        """
+        Set pixel color at specific coordinates.
+
+        Args:
+            x: X-coordinate.
+            y: Y-coordinate.
+            color: Color value in hex format.
+        """
         r: int = (color >> 16) & 0xFF
         g: int = (color >> 8) & 0xFF
         b: int = color & 0xFF
-        a: int = 255  # Fully opaque default unless an alpha channel is packed
+        a: int = 255
         self.buffer[y, x, RGBA.R] = r
         self.buffer[y, x, RGBA.G] = g
         self.buffer[y, x, RGBA.B] = b
@@ -128,30 +244,41 @@ class PyGMLXImageEmulator:
 
     def pygget_data_addr(self) -> tuple[PixelBuffer, int, int]:
         """
-        Returns raw buffer and line size for direct manipulation
+        Return the raw buffer and line size for manipulation.
+
+        Returns:
+            Tuple containing the buffer, bits per pixel, and line size.
         """
         line_size = self.width * 4
         return self.buffer, 32, line_size
 
     def pygll_process_pixels_loop(self) -> None:
         """
-        Example loop iterating through the 3D array space
-        (simulating manual pixel manipulation like mlx_pixel_put)
+        Process all pixels in the buffer.
         """
         for y in range(self.height):
             for x in range(self.width):
-                # Access pixel channels directly: [R, G, B, A]
                 r, g, b, a = self.buffer[y, x]
-                # Example manipulation: Invert the red channel just
-                # to test loop modification
                 self.buffer[y, x, 0] = 255 - r
 
     def pygll_save_img(self, filepath: str) -> None:
-        """Export the NumPy buffer back to an image file via Pillow"""
+        """
+        Save the buffer to a file.
+
+        Args:
+            filepath: Target file path.
+        """
         pil_img = Image.fromarray(self.buffer, mode="RGBA")
         pil_img.save(filepath)
 
     def pygll_resize(self, new_width: int, new_height: int) -> None:
+        """
+        Resize the buffer.
+
+        Args:
+            new_width: Target width.
+            new_height: Target height.
+        """
         pil_img = Image.fromarray(self.buffer, mode="RGBA")
         resized_img = pil_img.resize((new_width,
                                       new_height),
@@ -162,9 +289,16 @@ class PyGMLXImageEmulator:
 
 
 class PyMLXPNGEmulator(PyGMLXImageEmulator):
+    """Emulator for PNG image loading."""
     def pygput_from_png(self,
                         file_path: str
                         ) -> None:
+        """
+        Load image data from a PNG file.
+
+        Args:
+            file_path: Path to PNG file.
+        """
         with Image.open(file_path) as pil_img:
             rgba_img = pil_img.convert("RGBA")
             w, h = rgba_img.size
@@ -175,6 +309,15 @@ class PyMLXPNGEmulator(PyGMLXImageEmulator):
 
 
 class PyGMLXTextEmulator(PyGMLXImageEmulator):
+    """
+    Emulator class for text rendering.
+
+    Attributes:
+        font_path: Path to the font file.
+        font_size: Size of the font.
+        color: Text color.
+        font: Loaded font object.
+    """
     def __init__(
         self,
         width: int,
@@ -183,8 +326,17 @@ class PyGMLXTextEmulator(PyGMLXImageEmulator):
         font_size: int = 16,
         color: int = 0xFFFFFF
     ) -> None:
+        """
+        Initialize the text emulator.
+
+        Args:
+            width: Buffer width.
+            height: Buffer height.
+            font_path: Font filename.
+            font_size: Font size.
+            color: Color hex.
+        """
         super().__init__(width, height)
-        # # as it runs from root...
         self.font_path = "src/PacMan/assets/fonts/" + font_path
         self.font_size = font_size
         self.color = color
@@ -192,6 +344,7 @@ class PyGMLXTextEmulator(PyGMLXImageEmulator):
         self._load_font()
 
     def _load_font(self) -> None:
+        """Load the specified font, fallback to default if failure."""
         try:
             self.font = ImageFont.truetype(
                 self.font_path,
@@ -207,13 +360,18 @@ class PyGMLXTextEmulator(PyGMLXImageEmulator):
             x: int,
             y: int,
             text: str) -> None:
-        # rgba inconsistent manipulation compared to other sections of the
-        # code, but required for this case
+        """
+        Draw text onto the buffer.
+
+        Args:
+            x: X-coordinate for text.
+            y: Y-coordinate for text.
+            text: Text content to render.
+        """
         r = (self.color >> 16) & 0xFF
         g = (self.color >> 8) & 0xFF
         b = self.color & 0xFF
         a = 255
-        # self.buffer[:, :, 3] = 255
         pil_img = Image.fromarray(self.buffer,
                                   mode="RGBA")
         draw = ImageDraw.Draw(pil_img)
@@ -225,6 +383,15 @@ class PyGMLXTextEmulator(PyGMLXImageEmulator):
                                   dtype=np.uint8)
 
     def _measure_text(self, text: str) -> tuple[int, ...]:
+        """
+        Measure the bounding box of the given text.
+
+        Args:
+            text: Text to measure.
+
+        Returns:
+            Tuple with bounding box values.
+        """
         dummy_img = Image.new("RGBA", (1, 1))
         draw = ImageDraw.Draw(dummy_img)
         bbox = draw.textbbox((0, 0), text, font=self.font)
@@ -235,13 +402,18 @@ class PyGMLXTextEmulator(PyGMLXImageEmulator):
             x: int,
             y: int,
             text: str) -> None:
-        # Enhancement layer using textbbox to handle fitting/clipping
+        """
+        Render text fitting into the buffer area.
+
+        Args:
+            x: X-coordinate.
+            y: Y-coordinate.
+            text: Text content to render.
+        """
         bbox = self._measure_text(text)
         text_w = bbox[2] - bbox[0]
         text_h = bbox[3] - bbox[1]
 
-        # Clamp coordinates or adjust to guarantee it fits inside
-        # self.width / self.height
         target_x = min(max(x, 0), self.width - text_w)
         target_y = min(max(y, 0), self.height - text_h)
         self.pygput_from_text(target_x, target_y, text)

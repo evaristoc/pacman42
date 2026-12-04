@@ -1,3 +1,5 @@
+"""This module defines text loader strategies for the PacMan renderer."""
+
 import logging
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
@@ -17,6 +19,7 @@ logger = logging.getLogger(__name__)
 
 
 class TextLoader(ABC):
+    """The interface all specific text loaders must implement."""
     @abstractmethod
     def upload_text(
             self,
@@ -24,16 +27,42 @@ class TextLoader(ABC):
             msg: str,
             assembler: 'RendererAssembler'
             ) -> ImgsAsset:
+        """
+        Upload text assets.
+
+        Args:
+            asset_name: The name of the asset.
+            msg: The message to display.
+            assembler: The renderer assembler instance.
+
+        Returns:
+            The loaded ImgsAsset.
+        """
         ...
 
 
 class InputTextLoader(TextLoader):
+    """Loader strategy for input text."""
     def upload_text(
             self,
             folder: str,
             msg: str,
             assembler: 'RendererAssembler'
             ) -> ImgsAsset:
+        """
+        Upload input text assets.
+
+        Args:
+            folder: The folder name.
+            msg: The message to display.
+            assembler: The renderer assembler instance.
+
+        Returns:
+            The loaded input text ImgsAsset.
+
+        Raises:
+            SystemExit: If parameters are invalid.
+        """
         if (assembler is None or
                 assembler._config is None or
                 assembler._config.nb_cells is None and
@@ -81,11 +110,6 @@ class InputTextLoader(TextLoader):
                         y,
                         metadata.bg_color
                     )
-        # if isinstance(source.img, PyGMLXTextEmulator):
-        #     source.img.pygput_from_text(
-        #                         metadata.text_x_prop,
-        #                         metadata.text_y_prop,
-        #                         metadata.text)
         imgasset.sources.update(
             {
                 folder: source,
@@ -95,12 +119,27 @@ class InputTextLoader(TextLoader):
 
 
 class MsgTextLoader(TextLoader):
+    """Loader strategy for message text."""
     def upload_text(
             self,
             folder: str,
             msg: str,
             assembler: 'RendererAssembler'
             ) -> ImgsAsset:
+        """
+        Upload message text assets.
+
+        Args:
+            folder: The folder name.
+            msg: The message to display.
+            assembler: The renderer assembler instance.
+
+        Returns:
+            The loaded message text ImgsAsset.
+
+        Raises:
+            SystemExit: If parameters are invalid.
+        """
         if (assembler is None or
                 assembler._config is None or
                 assembler._config.nb_cells is None and
@@ -158,12 +197,27 @@ class MsgTextLoader(TextLoader):
 
 
 class HubTextLoader(TextLoader):
+    """Loader strategy for hub text."""
     def upload_text(
             self,
             folder: str,
             msg: str,
             assembler: 'RendererAssembler'
             ) -> ImgsAsset:
+        """
+        Upload hub text assets.
+
+        Args:
+            folder: The folder name.
+            msg: The message to display.
+            assembler: The renderer assembler instance.
+
+        Returns:
+            The loaded hub text ImgsAsset.
+
+        Raises:
+            SystemExit: If parameters are invalid.
+        """
         if (assembler is None or
                 assembler._config is None or
                 assembler._config.nb_cells is None and
@@ -224,12 +278,27 @@ class HubTextLoader(TextLoader):
 
 
 class InfoTextLoader(TextLoader):
+    """Loader strategy for info text."""
     def upload_text(
             self,
             folder: str,
             msg: str,
             assembler: 'RendererAssembler'
             ) -> ImgsAsset:
+        """
+        Upload info text assets.
+
+        Args:
+            folder: The folder name.
+            msg: The message to display.
+            assembler: The renderer assembler instance.
+
+        Returns:
+            The loaded info text ImgsAsset.
+
+        Raises:
+            SystemExit: If parameters are invalid.
+        """
         if (assembler is None or
                 assembler._config is None or
                 assembler._config.size is None or

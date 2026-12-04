@@ -1,3 +1,4 @@
+"""Configuration module for the Pac-Man game."""
 
 ############
 # Database #
