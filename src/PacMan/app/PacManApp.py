@@ -20,7 +20,17 @@ logger = logging.getLogger(__name__)
 
 
 class PacManApp:
+    """
+    The main application class for the PacMan game.
+    It handles configuration loading, game state initialization,
+    asset registry management, and starts the game loop.
+    """
+
     def __init__(self) -> None:
+        """
+        Initialize the PacManApp instance with default
+        null values for its components.
+        """
         self.assembler: RendererAssembler | None = None
         self.drawer: BoardDrawerEngine | None = None
         self.pygmlx: PyGMiniLibXEmulator | None = None
@@ -29,17 +39,37 @@ class PacManApp:
         self.assetregistry: AssetRegistry | None = None
 
     def __str__(self) -> str:
+        """
+        Return a string representation of the PacManApp instance.
+        """
         return "I am PacMan!"
 
     def get_config(self, path_to_config: str) -> ValidAppEntriesConfig:
+        """
+        Load and validate the game configuration from a specified file path.
+
+        Args:
+            path_to_config: The file system path to the JSON configuration
+            file.
+
+        Returns:
+            A validated ValidAppEntriesConfig object.
+        """
         # path_to_config: str = str(Path.cwd / 'configs' / 'configs.json')
         raw_data = DataProcessor.load_dataset(path_to_config)
         return DataProcessor.resolve_and_validate(**raw_data)
 
     def load_game(self, config: ValidBoardConfig) -> None:
         """
-        gets config and keep the state of initial values to
-        assemble the whole board relative to those values
+        Initialize the game world by assembling components based
+        on the provided configuration.
+
+        This method sets up the renderer assembler, database manager,
+        game logic manager, and registers all game assets (images,
+        text, event handlers) into an asset registry.
+
+        Args:
+            config: The validated board configuration for the current level.
         """
         from src.PacMan.validation_contracts.event_enums import (
                                             InGameEvents,
@@ -142,7 +172,7 @@ class PacManApp:
                 .text_loader_factdispatcher(
                                     "leaderboard_table",
                                     f"{'username':<10} | {'score':<5}"
-                )
+                                    )
             leaderboard_menu.event_handler = MethodType(returns_eh,
                                                         leaderboard_menu)
             register_menu: ImgsAsset = self.assembler\
@@ -191,7 +221,7 @@ class PacManApp:
                                         """
             Your registration
                   failed.
-
+\n
               Unfortunately
             your data is lost
                   :(.
@@ -313,7 +343,7 @@ class PacManApp:
 
     def run(self) -> None:
         """
-        mount the different parts and start the game
+        Mount the different parts and start the game loop execution.
         """
         if (
             self.pygmlx is not None

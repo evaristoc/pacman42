@@ -1,3 +1,5 @@
+"""Module for handling game events."""
+
 import pygame
 from typing import Any, TypeAlias, TYPE_CHECKING
 from src.PacMan.validation_contracts.event_enums import (
@@ -36,6 +38,7 @@ def pacman_eh(
         self: "ImgsAsset",
         event: pygame.event.Event,
         msgs: EventMsg) -> None:
+    """Handle PacMan game events based on keyboard input."""
     _ = self
     if msgs is None:
         return
@@ -56,36 +59,11 @@ def pacman_eh(
             None
 
 
-# def mainmenu_eh(
-#         self: "ImgsAsset",
-#         event: pygame.event.Event,
-#         msgs: EventMsg) -> None:
-#     if msgs is None:
-#         return
-#     if event.type == pygame.MOUSEBUTTONDOWN:
-#         x, y = event.pos
-#         buttons = list(self.sources.keys())
-#         for b_ in buttons:
-#             sk = self.get_source(b_)
-#             if (sk.metadata.x_pos_prop is not None
-#                     and sk.metadata.y_pos_prop is not None):
-#                 start_x = sk.metadata.x_pos_prop
-#                 start_y = sk.metadata.y_pos_prop
-#                 if sk.img.contains(x,
-#                                    y,
-#                                    start_x,
-#                                    start_y):
-#                     if sk.event_name == 'EXIT':
-#                         raise SystemExit(0)
-#                     msgs[getattr(EVENT_REGISTRY[sk.event_name],
-#                                  sk.event_name)] = None
-#                     break
-
-
 def menugeneral_eh(
         self: "ImgsAsset",
         event: pygame.event.Event,
         msgs: EventMsg) -> None:
+    """Handle general menu navigation events triggered by mouse clicks."""
     if msgs is None:
         return
     if event.type == pygame.MOUSEBUTTONDOWN:
@@ -114,6 +92,7 @@ def returns_eh(
         self: "ImgsAsset",
         event: pygame.event.Event,
         msgs: EventMsg) -> None:
+    """Handle return navigation events triggered by mouse clicks."""
     if msgs is None:
         return
     if event.type == pygame.MOUSEBUTTONDOWN:
@@ -138,6 +117,7 @@ def input_eh(
         self: "ImgsAsset",
         event: pygame.event.Event,
         msgs: EventMsg) -> None:
+    """Handle text input events triggered by keyboard."""
     if msgs is None:
         return
     if event.type == pygame.KEYDOWN:

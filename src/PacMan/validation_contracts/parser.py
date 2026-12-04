@@ -1,3 +1,6 @@
+"""This module provides data processing and validation functionalities
+for configuration files."""
+
 import re
 import json
 import logging
@@ -11,10 +14,20 @@ logger = logging.getLogger(__name__)
 
 # TODO work on error handling
 class DataProcessor:
+    """Class to process and validate application configuration data."""
     @staticmethod
     def load_dataset(valid_path: str) -> dict[str, Any]:
         """
-        Loads JSON dataset.
+        Loads and cleans a JSON configuration dataset.
+
+        Args:
+            valid_path: The path to the JSON configuration file.
+
+        Returns:
+            The loaded configuration dictionary.
+
+        Raises:
+            SystemExit: If loading or parsing fails.
         """
         try:
             with open(valid_path, "r", encoding="utf-8") as f:
@@ -52,6 +65,19 @@ class DataProcessor:
 
     @classmethod
     def resolve_and_validate(cls, **kwargs: Any) -> ValidAppEntriesConfig:
+        """
+        Resolves and validates configuration parameters into a validated model.
+
+        Args:
+            **kwargs: Configuration parameters.
+
+        Returns:
+            The validated application configuration.
+
+        Raises:
+            ValidationError: If validation fails.
+            Exception: If an unexpected error occurs.
+        """
         payload: dict[str, Any] = {}
         # Discover all submodels and their fields
         submodels: dict[str, Any] = {}

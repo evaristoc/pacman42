@@ -1,3 +1,5 @@
+"""Module for managing the game loop and state transitions."""
+
 from __future__ import annotations
 import logging
 import pygame
@@ -47,20 +49,24 @@ T = TypeVar("T", bound="IAction")
 
 
 class IAction(Protocol):
+    """Protocol for game loop actions."""
     def action(
             self,
             gloop: "GameLoop",
             tick: int
     ) -> None:
+        """Execute the action."""
         ...
 
 
 class MainMenuAction(IAction):
+    """Action for the main menu state."""
     def action(
             self,
             gloop: GameLoop,
             tick: int
     ) -> None:
+        """Execute main menu action."""
         _ = tick
         if gloop._statechanged:
             self._init_state(gloop)
@@ -69,6 +75,7 @@ class MainMenuAction(IAction):
             self,
             gloop: GameLoop
     ) -> None:
+        """Initialize main menu state."""
         try:
             bg_ = gloop._registry.init.img_assets['background']\
                 .get_source('background')
@@ -95,11 +102,13 @@ class MainMenuAction(IAction):
 
 
 class InstructionMenuAction(IAction):
+    """Action for the instruction menu state."""
     def action(
             self,
             gloop: GameLoop,
             tick: int
     ) -> None:
+        """Execute instruction menu action."""
         _ = tick
         if gloop._statechanged:
             self._init_state(gloop)
@@ -108,6 +117,7 @@ class InstructionMenuAction(IAction):
             self,
             gloop: GameLoop
     ) -> None:
+        """Initialize instruction menu state."""
         try:
             bg_ = gloop._registry.init.img_assets['background']\
                 .get_source('background')
@@ -148,11 +158,13 @@ class InstructionMenuAction(IAction):
 
 
 class LeaderboardMenuAction(IAction):
+    """Action for the leaderboard menu state."""
     def action(
             self,
             gloop: GameLoop,
             tick: int
     ) -> None:
+        """Execute leaderboard menu action."""
         _ = tick
         if gloop._statechanged:
             self._init_state(gloop)
@@ -161,6 +173,7 @@ class LeaderboardMenuAction(IAction):
             self,
             gloop: GameLoop
     ) -> None:
+        """Initialize leaderboard menu state."""
         try:
             snapshot = gloop._glm.view()
             # snapshot.highscore
@@ -239,11 +252,13 @@ class LeaderboardMenuAction(IAction):
 
 
 class PauseMenuAction(IAction):
+    """Action for the pause menu state."""
     def action(
             self,
             gloop: GameLoop,
             tick: int
     ) -> None:
+        """Execute pause menu action."""
         _ = tick
         if gloop._statechanged:
             self._init_state(gloop)
@@ -252,6 +267,7 @@ class PauseMenuAction(IAction):
             self,
             gloop: GameLoop
     ) -> None:
+        """Initialize pause menu state."""
         try:
             bg_ = gloop._registry.init.img_assets['background']\
                 .get_source('background')
@@ -278,11 +294,13 @@ class PauseMenuAction(IAction):
 
 
 class RegisterMenuAction(IAction):
+    """Action for the register menu state."""
     def action(
             self,
             gloop: GameLoop,
             tick: int
     ) -> None:
+        """Execute register menu action."""
         _ = tick
         if gloop._statechanged:
             self._init_state(gloop)
@@ -291,6 +309,7 @@ class RegisterMenuAction(IAction):
             self,
             gloop: GameLoop
     ) -> None:
+        """Initialize register menu state."""
         try:
             background = gloop._mlx.pygmlx_new_image(
                 gloop._mlx.view_w,
@@ -322,11 +341,13 @@ class RegisterMenuAction(IAction):
 
 
 class RegistrationStatusAction(IAction):
+    """Action for the registration status state."""
     def action(
             self,
             gloop: GameLoop,
             tick: int
     ) -> None:
+        """Execute registration status action."""
         _ = tick
         if gloop._statechanged:
             self._init_state(gloop)
@@ -336,6 +357,7 @@ class RegistrationStatusAction(IAction):
             self,
             gloop: GameLoop
     ) -> None:
+        """Initialize registration status state."""
         try:
             bg_ = gloop._registry.init.img_assets['background']\
                 .get_source('background')
@@ -352,6 +374,7 @@ class RegistrationStatusAction(IAction):
             self,
             gloop: GameLoop
     ) -> None:
+        """Update registration status state."""
         try:
             snapshot = gloop._glm.view()
             regstatus_assets = getattr(gloop._registry,
@@ -391,11 +414,13 @@ class RegistrationStatusAction(IAction):
 
 
 class InputAction(IAction):
+    """Action for the text input state."""
     def action(
             self,
             gloop: GameLoop,
             tick: int
     ) -> None:
+        """Execute text input action."""
         if gloop._statechanged:
             self._init_state(gloop)
         else:
@@ -405,6 +430,7 @@ class InputAction(IAction):
             self,
             gloop: GameLoop
     ) -> None:
+        """Initialize text input state."""
         try:
             # snapshot.highscore
             # if highscore empty, show a message is empty
@@ -424,6 +450,7 @@ class InputAction(IAction):
             gloop: GameLoop,
             tick: int
     ) -> None:
+        """Update text input state."""
         _ = tick
         try:
             snapshot = gloop._glm.view()
@@ -509,11 +536,13 @@ class InputAction(IAction):
 
 
 class GameOverWonAction(IAction):
+    """Action for the game over won state."""
     def action(
             self,
             gloop: GameLoop,
             tick: int
     ) -> None:
+        """Execute game over won action."""
         _ = tick
         gow_ = gloop._registry\
             .gameoverplayerwon.img_assets['gameoverwon']\
@@ -529,11 +558,13 @@ class GameOverWonAction(IAction):
 
 
 class GameOverLostAction(IAction):
+    """Action for the game over lost state."""
     def action(
             self,
             gloop: GameLoop,
             tick: int
     ) -> None:
+        """Execute game over lost action."""
         _ = tick
         gow_ = gloop._registry\
             .gameoverplayerlost.img_assets['gameoverlost']\
@@ -549,13 +580,13 @@ class GameOverLostAction(IAction):
 
 
 class PlayingAction(IAction):
-    # def _init_start(self,
-    #                 gloop: GameLoop) -> None:
+    """Action for the playing state."""
     def action(
             self,
             gloop: GameLoop,
             tick: int
     ) -> None:
+        """Execute playing action."""
         if gloop._statechanged:
             self._init_state(gloop)
         if gloop._levelchanged:
@@ -566,11 +597,7 @@ class PlayingAction(IAction):
             self,
             gloop: 'GameLoop'
     ) -> None:
-        # # TODO update nb_cells config before drawer
-        # # NOTE I need to compute before loading, need those values
-        # self.drawer.compute(gloop._assembler._config)
-        # gloop._assembler.drawer.basic_calcs()
-        # nb_cells = self.glm.session.maze.nb_cells
+        """Initialize new level state."""
         snapshot: GLMSnapshot = gloop._glm.view()
         nb_cells = -1
         if snapshot.session and snapshot.session.maze is not None:
@@ -578,10 +605,6 @@ class PlayingAction(IAction):
         gloop._assembler._config = gloop._assembler._config.model_copy(
             update={"nb_cells": nb_cells})
         gloop._assembler.init_drawer()
-        # board_: ImgsAsset = gloop._assembler\
-        #     .img_loader_factdispatcher(
-        #         "board",
-        #         gloop._assembler.drawer)
         ghosts_: ImgsAsset = gloop._assembler\
             .img_loader_factdispatcher(
                 "ghosts",
@@ -592,7 +615,6 @@ class PlayingAction(IAction):
                 InGameEvents)
         pacman_.event_handler = MethodType(pacman_eh, pacman_)
         assets = gloop._registry.ingamestate
-        # assets.img_assets['board'] = board_
         assets.img_assets['ghosts'] = ghosts_
         assets.img_assets['pacman'] = pacman_
         self._init_state(gloop)
@@ -601,6 +623,7 @@ class PlayingAction(IAction):
             self,
             gloop: "GameLoop"
     ) -> None:
+        """Initialize playing state."""
         bg_ = gloop._registry.init.img_assets['background']\
             .get_source('background')
         gloop._mlx.pygmlx_put_image_to_window(
@@ -657,6 +680,7 @@ class PlayingAction(IAction):
             gloop: GameLoop,
             tick: int
     ) -> None:
+        """Update playing state."""
         assets = gloop._registry.ingamestate
         snapshot: GLMSnapshot = gloop._glm.view()
         if (
@@ -821,11 +845,13 @@ HANDLER_REGISTRY: dict[Type[IGameState], Type[IAction]] = {
 
 
 class GameLoop:
+    """Class representing the main game loop."""
     def __init__(self,
                  mlx: PyGMiniLibXEmulator,
                  glm: GameLogicManager,
                  assembler: RendererAssembler,
                  assetregistry: AssetRegistry) -> None:
+        """Initialize game loop."""
         self._registry: AssetRegistry = assetregistry
         self._mlx = mlx
         self._glm = glm
@@ -839,6 +865,7 @@ class GameLoop:
     def _actions(self,
                  msgs: EventMsg | None,
                  tick: int = 0) -> None:
+        """Execute actions for the current game state."""
         self._glm.update_logic(msgs)
         # ### introducing the game logic manager .view() function ###
         snapshot = self._glm.view()
@@ -861,6 +888,7 @@ class GameLoop:
             self,
             tick: int
     ) -> bool:
+        """Run the state loop."""
         msgs: EventMsg = {}
         current_assets: Assets = getattr(
             self._registry,
@@ -881,4 +909,5 @@ class GameLoop:
             self,
             state: IGameState,
     ) -> type[IAction]:
+        """Return the action corresponding to the given state."""
         return HANDLER_REGISTRY[type(state)]
