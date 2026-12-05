@@ -268,4 +268,6 @@ During this project, AI assistance was used or may be used for:
 * Suggesting improvements to type annotations, formatting, and error handling
 * Generating alternatives for explanations and technical sections
 
+An specific implementation of a simple agent using local small LLMs ([Ollama](https://ollama.com/), [LM Studio's Bionic](https://lmstudio.ai/)) and [Pi harness](https://pi.dev/) for the correction of docstrings was also explored. See the `pi_demo` folder of this project to get some details.
+
 AI-generated suggestions are reviewed by the team before implementation. AI was not treated as a substitute for testing, validation, architecture decisions, or final repository changes.
