@@ -247,12 +247,12 @@ Many resources were used for this project, ranging from blog-posts, youtube tuto
 
 ### Links
 
-[1] <https://refactoring.guru/design-patterns>
-[2] <https://dev.to/jps27cse/github-branching-name-best-practices-49ei>
-[3] <https://dev.to/jps27cse/github-branching-name-best-practices-49ei>
-[4] <https://deepnote.com/blog/ultimate-guide-to-pygame-library-in-python>
-[5] <https://www.youtube.com/watch?v=9H27CimgPsQ>
-[6] <https://pacman.live/>
+-[1] <https://refactoring.guru/design-patterns>
+-[2] <https://dev.to/jps27cse/github-branching-name-best-practices-49ei>
+-[3] <https://dev.to/jps27cse/github-branching-name-best-practices-49ei>
+-[4] <https://deepnote.com/blog/ultimate-guide-to-pygame-library-in-python>
+-[5] <https://www.youtube.com/watch?v=9H27CimgPsQ>
+-[6] <https://pacman.live/>
 
 ### AI Usage
 
