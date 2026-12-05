@@ -1,3 +1,5 @@
+"""Board drawer engine for rendering Pac-Man game board elements."""
+
 import logging
 from typing import cast, Any
 from src.PacMan.validation_contracts.valid_game_config import (
@@ -10,6 +12,8 @@ logger = logging.getLogger(__name__)
 
 
 class BoardDrawerEngine:
+    """Engine for computing and rendering the Pac-Man board geometry."""
+
     DEFAULT_COLORS = {
         "background": 0xFF5500FF,
         "fourtytwo": 0xFFFFFFFF,
@@ -21,9 +25,8 @@ class BoardDrawerEngine:
         "walls": 0x0101F2,
     }
 
-    BOTTOMPARTSCREEN = 5
-
     def __init__(self) -> None:
+        """Initialize the board drawer engine with default configuration."""
         self._size: int = 0
         self._nb_cells: int = 0
         self.__perc_wall: float = .2
@@ -37,6 +40,16 @@ class BoardDrawerEngine:
         self.__cell_center: int = 0
 
     def compute(self, config: ValidBoardConfig) -> None:
+        """Compute board dimensions and properties from the provided
+        configuration.
+
+        Args:
+            config: ValidBoardConfig instance containing size, nb_cells,
+                    hub_panels_prop, bg_color, pellet_color, and walls_color.
+
+        Raises:
+            SystemExit: If size or nb_cells are not defined in the config.
+        """
         if config.size is None or config.nb_cells is None:
             logger.error("Board size and number of cells must be defined")
             raise SystemExit(1)
@@ -62,8 +75,20 @@ class BoardDrawerEngine:
         self.__cell_center = (
             self.__interior_cell_size - 2 * self.__padding
         )
+        self.bottompartscreen = config.hub_panels_prop
+        self.bg_color = config.bg_color
+        self.pellet_color = config.pellet_color
+        self.walls_color = config.walls_color
 
     def init_engine(self) -> PyGMiniLibXEmulator:
+        """Initialize and return the PyGMLX image emulator for rendering.
+
+        Returns:
+            PyGMiniLibXEmulator: Initialized image emulator instance.
+
+        Raises:
+            SystemExit: If height or width are None (fatal error).
+        """
         if self._size is not None:
             return PyGMiniLibXEmulator(self._size,
                                        self._size)
@@ -73,26 +98,16 @@ class BoardDrawerEngine:
 
     @property
     def nb_cells(self) -> None:
+        """Return board cell count (currently unused getter)."""
         return
-
-    # # NOTE: this is not the best place to update / validate the config
-    # @nb_cells.setter
-    # def nb_cells(self, val: int) -> None:
-    #     self._nb_cells = self._config.nb_cells
-        # try:
-        #     self._config = self._config.model_copy(
-        #         update={
-        #             "nb_cells": val
-        #         }
-        #     )
-        #     self._nb_cells = self._config.nb_cells
-        # except ValidationError:
-        #     logger.error(f"FATAL: this nb of cells: {val} is not "
-        #                  "in the accepted range (check contracts)")
-        #     raise SystemExit(1)
 
     @property
     def tot_cell_size(self) -> tuple[int, str]:
+        """Return total cell size with description.
+
+        Returns:
+            Tuple of (total_cell_size, description).
+        """
         return (
             self.__total_cell_size,
             "after correcting for initial size / num cells"
@@ -100,6 +115,11 @@ class BoardDrawerEngine:
 
     @property
     def interior_cell_size(self) -> tuple[int, str]:
+        """Return interior cell size with description.
+
+        Returns:
+            Tuple of (interior_cell_size, description).
+        """
         return (
                 self.__interior_cell_size,
                 "calculated as total cell size - wall thickness"
@@ -107,6 +127,11 @@ class BoardDrawerEngine:
 
     @property
     def wall_thickness(self) -> tuple[int, float, str]:
+        """Return wall thickness, percentage and description.
+
+        Returns:
+            Tuple of (wall_thickness, percentage, description).
+        """
         return (
             self.__wall_thickness,
             self.__perc_wall,
@@ -116,6 +141,11 @@ class BoardDrawerEngine:
 
     @property
     def corrected_size(self) -> tuple[int, int, str]:
+        """Return corrected size and difference with description.
+
+        Returns:
+            Tuple of (corrected_size, diff, description).
+        """
         return (
             self.__corrected_size,
             self.__diff,
@@ -124,30 +154,31 @@ class BoardDrawerEngine:
 
     @property
     def bottom_h(self) -> int:
-        return int(self.corrected_size[0] / self.BOTTOMPARTSCREEN)
+        """Return number of panels that fit in the bottom portion."""
+        return int(self.corrected_size[0] / self.bottompartscreen)
 
     @property
     def margin(self) -> int:
+        """Return margin value based on size difference."""
         return int(self.corrected_size[1] / 2)
 
     @property
     def resized(self) -> int:
+        """Return resized cell dimension."""
         return int(self.corrected_size[0] / (2 * self._nb_cells))
-
-    # def move_interpolation(self, v: int, interp: float) -> int:
-    #     img_size = self.resized
-    #     tot_cell_size = self.tot_cell_size[0]
-    #     # internal placing of the image on the cell
-    #     refpos = int((tot_cell_size - img_size) / 2)
-    #     unit_step = (self.interior_cell_size[0]
-    #                  + self.wall_thickness[0])
-    #     margin = self.margin
-    #     return refpos + unit_step * v * inter + margin
 
     def next_char_coord(self,
                         v: int,
                         isinterp: bool = False,
                         interp: float = 1.0) -> int:
+        """Compute next character coordinate for rendering.
+        Args:
+            v: Character row index.
+            isinterp: Whether interpolation mode is active.
+            interp: Interpolation factor (default 1.0).
+        Returns:
+            Calculated coordinate position.
+        """
         img_size = self.resized
         tot_cell_size = self.tot_cell_size[0]
         # internal placing of the image on the cell
@@ -165,26 +196,27 @@ class BoardDrawerEngine:
         state: Any | list[list[Tile]],
         els: dict[str, int] | None
     ) -> None:
-        """Render maze cells, walls, and overlays onto target image."""
+        """Render maze cells, walls, and overlays onto target image.
+
+        Args:
+            target_img: The PyGMLXImageEmulator to render onto.
+            state: Board state (Any or 2D list of Tile objects).
+            els: Optional dictionary of color overrides.
+            If None, uses DEFAULT_COLORS.
+        """
         elements = self.DEFAULT_COLORS if not els else els
-        # if "background" in elements:
-        #     self.__draw_all_background(
-        #         target_img,
-        #         # cast(list[list[Tile]], state),
-        #         elements["background"]
-        #     )
         for r in state:
             for c in r:
                 if "walls" in elements:
                     self.__draw_cell_walls(
                         target_img,
                         cast(Tile, c),
-                        elements["walls"]
+                        self.walls_color
                     )
                     self.draw_cell_interior(
                         target_img,
                         c,
-                        0x000000
+                        self.bg_color
                     )
 
     def draw_cell_interior(
@@ -194,7 +226,13 @@ class BoardDrawerEngine:
         # cell: tuple[int, int],
         color: int
     ) -> None:
-        """Draw interior area of a cell using computed geometry."""
+        """Draw interior area of a cell using computed geometry.
+
+        Args:
+            target_img: The PyGMLXImageEmulator to render onto.
+            cell: The Tile object representing the cell.
+            color: Fill color for the cell interior.
+        """
         x_cell = cell.cell_position_x
         y_cell = cell.cell_position_y
         inter = self.__interior_cell_size
@@ -209,7 +247,9 @@ class BoardDrawerEngine:
                         and start_y + dy < self.__corrected_size):
                     target_img.pygput_pixel(start_x + dx, start_y + dy, color)
         if cell.pellet_state.value == 1 or cell.pellet_state.value == 2:
-            self.__draw_pellet(target_img, cell, color=0xffffff)
+            self.__draw_pellet(target_img,
+                               cell,
+                               color=self.pellet_color)
 
     def __draw_pellet(
             self,
@@ -217,6 +257,13 @@ class BoardDrawerEngine:
             cell: Tile,
             color: int
     ) -> None:
+        """Draw the pellet at the center of a cell.
+
+        Args:
+            target_img: The PyGMLXImageEmulator to render onto.
+            cell: The Tile object representing the cell.
+            color: Color for the pellet.
+        """
         x_cell = cell.cell_position_x
         y_cell = cell.cell_position_y
         total = self.__total_cell_size
@@ -241,18 +288,20 @@ class BoardDrawerEngine:
         cell: Tile,
         color: int
     ) -> None:
-        """Draw visible walls of a cell based on wall flags."""
+        """Draw visible walls of a cell based on wall flags.
+
+        Args:
+            target_img: The PyGMLXImageEmulator to render onto.
+            cell: The Tile object representing the cell.
+            color: Color for the walls.
+        """
         x_cell = cell.cell_position_x
         y_cell = cell.cell_position_y
-        # print("in draw cell walls", x_cell, y_cell)
         total = self.__total_cell_size
         wall = self.__wall_thickness
         inter = self.__interior_cell_size
-        # start_x = x_cell * inter + (2 * wall - wall) * x_cell
-        # start_y = y_cell * inter + (2 * wall - wall) * y_cell
         start_x = x_cell * (total - wall)
         start_y = y_cell * (total - wall)
-        # print(start_x)
         if cell.wall_north.value != 1:
             for dx in range(total):
                 for dy in range(wall):

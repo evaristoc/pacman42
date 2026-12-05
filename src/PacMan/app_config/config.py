@@ -1,3 +1,4 @@
+"""Configuration module for the Pac-Man game."""
 
 ############
 # Database #
@@ -10,13 +11,13 @@ DATABASE_NAME = 'score.db'
 ########
 PLAYER_LIVES = 0
 LEVELS = 10
-PACMAN_SPEED_PER_LVL = {1: 10, 2: 10, 3: 10, 4: 9, 5: 9,
+PACMAN_SPEED_PER_LVL = {1: 15, 2: 10, 3: 10, 4: 9, 5: 9,
                         6: 9, 7: 8, 8: 8, 9: 7, 10: 5}
 
 ##########
 # Ghosts #
 ##########
-GHOST_SPEED_PER_LVL = {1: 30, 2: 19, 3: 18, 4: 17, 5: 16,
+GHOST_SPEED_PER_LVL = {1: 35, 2: 19, 3: 18, 4: 17, 5: 16,
                        6: 15, 7: 14, 8: 13, 9: 12, 10: 11}
 EATEN_GHOST_SPEED = 5
 CHASING_GHOST_TIME = 14

@@ -35,18 +35,17 @@ class RegistrationProcess:
 
     def add_char_to_payload(self, char: str) -> None:
         self.custom_message = ""
+        new_char = ""
         try:
             new_char = self._char_validity(char)
         except RegisterError as e:
             self.custom_message = str(e) + " "
-        try:
+        if new_char:
             if new_char == '\b':
                 self.payload = self.payload[:-1]
             else:
                 self.payload += new_char
-        finally:
-            return
-            
+
     @staticmethod
     def _char_validity(char: str) -> str:
         if not isinstance(char, str):
@@ -78,9 +77,9 @@ class RegistrationProcess:
     def _validate_payload(payload: str) -> str:
         if not isinstance(payload, str):
             raise RegisterError("Name must be a string.")
-        if len(payload) <= 1 or len(payload) >= 20:
+        if len(payload) < 1 or len(payload) > 16:
             raise RegisterError("Name can be between one "
-                                "and twenty characters.")
+                                "and sixteen characters.")
         for char in payload:
             if not (char.isascii() and (char.isalnum()
                                         or char == ' ')):

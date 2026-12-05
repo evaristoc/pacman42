@@ -1,3 +1,5 @@
+"""This module defines image loader strategies for the PacMan renderer."""
+
 import logging
 from collections import deque
 from abc import ABC, abstractmethod
@@ -32,18 +34,44 @@ class ImageLoader(ABC):
     def load(self,
              folder: str,
              assembler: 'RendererAssembler',
-             configurator: ConfiguratorT | None = None) -> ImgsAsset:
-        """The specific implementation of the loading logic."""
+             configurator: ConfiguratorT | None = None
+             ) -> ImgsAsset:
+        """
+        Load images for a specific asset category.
+
+        Args:
+            folder: The folder name where assets are located.
+            assembler: The renderer assembler instance.
+            configurator: An optional configuration type.
+
+        Returns:
+            The loaded ImgsAsset.
+        """
         pass
 
 
 class BackgroundLoader(ImageLoader):
+    """Loader strategy for the background image."""
     def load(
             self,
             folder: str,
             assembler: 'RendererAssembler',
             configurator: ConfiguratorT | None = None
     ) -> ImgsAsset:
+        """
+        Load background assets.
+
+        Args:
+            folder: The folder name where assets are located.
+            assembler: The renderer assembler instance.
+            configurator: An optional configuration type.
+
+        Returns:
+            The loaded background ImgsAsset.
+
+        Raises:
+            SystemExit: If parameters are invalid.
+        """
         if configurator:
             logger.error("configurator should not be accessed for this "
                          "strategy")
@@ -61,7 +89,7 @@ class BackgroundLoader(ImageLoader):
         metadata: ImgMetadata = ImgMetadata(
                 x_pos_prop=0,
                 y_pos_prop=0,
-                bg_color=0xff000000
+                bg_color=assembler._config.bg_color
             )
         source = Source(
             img=PyGMLXImageEmulator(w, h),
@@ -85,12 +113,27 @@ class BackgroundLoader(ImageLoader):
 
 
 class LivesLoader(ImageLoader):
+    """Loader strategy for life icons."""
     def load(
             self,
             folder: str,
             assembler: 'RendererAssembler',
             configurator: ConfiguratorT | None = None
     ) -> ImgsAsset:
+        """
+        Load life icon assets.
+
+        Args:
+            folder: The folder name where assets are located.
+            assembler: The renderer assembler instance.
+            configurator: An optional configuration type.
+
+        Returns:
+            The loaded life icon ImgsAsset.
+
+        Raises:
+            SystemExit: If parameters are invalid or image loading fails.
+        """
         if configurator:
             logger.error("configurator should not be accessed for this "
                          "strategy")
@@ -189,12 +232,27 @@ class LivesLoader(ImageLoader):
 
 
 class BoardLoader(ImageLoader):
+    """Loader strategy for the game board."""
     def load(
             self,
             folder: str,
             assembler: 'RendererAssembler',
             configurator: ConfiguratorT | None = None
     ) -> ImgsAsset:
+        """
+        Load game board assets.
+
+        Args:
+            folder: The folder name where assets are located.
+            assembler: The renderer assembler instance.
+            configurator: An optional configuration type.
+
+        Returns:
+            The loaded board ImgsAsset.
+
+        Raises:
+            SystemExit: If parameters are invalid.
+        """
         # assert configurator is not None
         if (assembler is None or
                 assembler.drawer is None or
@@ -210,7 +268,7 @@ class BoardLoader(ImageLoader):
                     y_pos_prop=(int(assembler.drawer.margin / 2)
                                 + int(assembler._config.size /
                                       assembler._config.hub_panels_prop)),
-                    bg_color=0xFF000000
+                    bg_color=assembler._config.bg_color
                 )
             source = Source(
                 img=PyGMLXImageEmulator(
@@ -237,12 +295,27 @@ class BoardLoader(ImageLoader):
 
 
 class MenuLoader(ImageLoader):
+    """Loader strategy for menu assets."""
     def load(
             self,
             folder: str,
             assembler: 'RendererAssembler',
             configurator: ConfiguratorT | None = None
     ) -> ImgsAsset:
+        """
+        Load menu assets.
+
+        Args:
+            folder: The folder name where assets are located.
+            assembler: The renderer assembler instance.
+            configurator: An optional configuration type.
+
+        Returns:
+            The loaded menu ImgsAsset.
+
+        Raises:
+            SystemExit: If configurator is missing or image loading fails.
+        """
         assert configurator is not None
         if (assembler is None or
                 assembler._config is None or
@@ -266,7 +339,6 @@ class MenuLoader(ImageLoader):
         max_h: int = int(assembler._config.size / (10 + len(_names)))
         try:
             for i, stem in enumerate(_names):
-                print(folder, stem)
                 path = _assets / Path(stem + '.png')
                 if not path.is_file():
                     logger.exception("FATAL: we could not load image"
@@ -317,12 +389,27 @@ class MenuLoader(ImageLoader):
 
 
 class GameOverLoader(ImageLoader):
+    """Loader strategy for game over assets."""
     def load(
             self,
             folder: str,
             assembler: 'RendererAssembler',
             configurator: ConfiguratorT | None = None
     ) -> ImgsAsset:
+        """
+        Load game over assets.
+
+        Args:
+            folder: The folder name where assets are located.
+            assembler: The renderer assembler instance.
+            configurator: An optional configuration type.
+
+        Returns:
+            The loaded game over ImgsAsset.
+
+        Raises:
+            SystemExit: If configurator is missing or image loading fails.
+        """
         assert configurator is not None
         if (assembler is None or
                 assembler._config is None or
@@ -345,7 +432,6 @@ class GameOverLoader(ImageLoader):
                 2 * assembler._config.size / assembler._config.hub_panels_prop)
         try:
             for i, stem in enumerate(_names):
-                print(folder, stem)
                 path = _assets / Path(stem + '.png')
                 if not path.is_file():
                     logger.exception("FATAL: we could not load image"
@@ -394,12 +480,27 @@ class GameOverLoader(ImageLoader):
 
 
 class ReturnLoader(ImageLoader):
+    """Loader strategy for return/back button assets."""
     def load(
             self,
             folder: str,
             assembler: 'RendererAssembler',
             configurator: ConfiguratorT | None = None
     ) -> ImgsAsset:
+        """
+        Load return assets.
+
+        Args:
+            folder: The folder name where assets are located.
+            assembler: The renderer assembler instance.
+            configurator: An optional configuration type.
+
+        Returns:
+            The loaded return ImgsAsset.
+
+        Raises:
+            SystemExit: If configurator is missing or image loading fails.
+        """
         assert configurator is not None
         if (assembler is None or
                 assembler._config is None or
@@ -408,7 +509,6 @@ class ReturnLoader(ImageLoader):
             raise SystemExit(1)
         _assets = assembler.cwd.parent / 'assets' / folder
         try:
-            print(type(configurator))
             _names = getattr(configurator, '_member_names_')[:]
         except Exception as err:
             logger.exception("FATAL: a specific configurator type is required"
@@ -422,7 +522,6 @@ class ReturnLoader(ImageLoader):
                 2 * assembler._config.size / assembler._config.hub_panels_prop)
         try:
             for i, stem in enumerate(_names):
-                print(folder, stem)
                 path = _assets / Path(stem + '.png')
                 if not path.is_file():
                     logger.exception("FATAL: we could not load image"
@@ -471,19 +570,33 @@ class ReturnLoader(ImageLoader):
 
 
 class GhostsLoader(ImageLoader):
+    """Loader strategy for ghost characters."""
     def load(
             self,
             folder: str,
             assembler: 'RendererAssembler',
             configurator: ConfiguratorT | None = None
     ) -> ImgsAsset:
+        """
+        Load ghost character assets.
+
+        Args:
+            folder: The folder name where assets are located.
+            assembler: The renderer assembler instance.
+            configurator: An optional configuration type.
+
+        Returns:
+            The loaded ghost ImgsAsset.
+
+        Raises:
+            SystemExit: If parameters are invalid or image loading fails.
+        """
         if (assembler is None or
                 assembler.drawer is None):
             logger.error(f"Parameters of {folder} loader should have a value")
             raise SystemExit(1)
         _assets = assembler.cwd.parent / 'assets' / folder
         try:
-            # print(folder, vars(configurator))
             _names = getattr(configurator, '_member_names_')[:]
             if configurator is GhostName:
                 _names = _names + ['DEAD', 'POWERUP']
@@ -495,9 +608,7 @@ class GhostsLoader(ImageLoader):
             raise SystemExit(1)
         imgassets: ImgsAsset = ImgsAsset(asset_name=folder.split('/')[-1])
         try:
-            print(assembler.drawer.interior_cell_size)
             for stem in _names:
-                # print(folder, stem)
                 path = _assets / Path(stem + '.png')
                 if not path.is_file():
                     logger.exception("FATAL: we could not load image"
@@ -505,7 +616,6 @@ class GhostsLoader(ImageLoader):
                     raise SystemExit(1)
                 with Image.open(path) as imgf:
                     org_w, org_h = imgf.size
-                # print(fname, org_w)
                 img = PyMLXPNGEmulator(
                             org_w,
                             org_h
@@ -545,12 +655,27 @@ class GhostsLoader(ImageLoader):
 
 
 class PacManLoader(ImageLoader):
+    """Loader strategy for Pac-Man character."""
     def load(
             self,
             folder: str,
             assembler: 'RendererAssembler',
             configurator: ConfiguratorT | None = None
     ) -> ImgsAsset:
+        """
+        Load Pac-Man assets.
+
+        Args:
+            folder: The folder name where assets are located.
+            assembler: The renderer assembler instance.
+            configurator: An optional configuration type.
+
+        Returns:
+            The loaded Pac-Man ImgsAsset.
+
+        Raises:
+            SystemExit: If parameters are invalid or image loading fails.
+        """
         assert configurator is not None
         if (assembler is None or
                 assembler.drawer is None):
@@ -582,7 +707,6 @@ class PacManLoader(ImageLoader):
                         raise SystemExit(1)
                     with Image.open(path) as imgf:
                         org_w, org_h = imgf.size
-                    # print(fname, org_w)
                     img = PyMLXPNGEmulator(
                                 org_w,
                                 org_h
