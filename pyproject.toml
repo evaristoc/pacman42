@@ -9,6 +9,7 @@ authors = [
 	{ name = "kfletter", email = "kfletter@student.codam.nl" }
 ]
 dependencies = [
+    "commentjson>=0.9.0",
     "numpy>=2.4.6",
     "peewee>=4.5.3",
     "rich==13.0.0",
@@ -39,7 +40,7 @@ req = [
     "fire==0.7.0",
     "numpy==2.4.6",
     "Pillow==12.3.0",
-    "pydantic==2.14.3",
+    "pydantic==2.14.3"
 ]
 
 dev = [
@@ -53,7 +54,7 @@ linters = [
 ]
 
 test = [
-    "pytest==8.0.0",
+    "pytest==8.0.0"
 ]
 
 [tool.pytest.ini_options]

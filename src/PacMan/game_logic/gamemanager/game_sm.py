@@ -1,22 +1,26 @@
 from typing import TYPE_CHECKING
 from abc import ABC, abstractmethod
 from typing import Union
-from src.PacMan.validation_contracts.event_enums import (IEventEnums,
-                                                         InGameEvents,
-                                                         PauseMenuEvents,
-                                                         MainMenuEvents,
-                                                         InstructionMenuEvents,
-                                                         HighScoreMenuEvents,
-                                                         HighScoreRegisterEvents)
+from src.PacMan.validation_contracts.event_enums import (
+    IEventEnums,
+    InGameEvents,
+    PauseMenuEvents,
+    MainMenuEvents,
+    InstructionMenuEvents,
+    HighScoreMenuEvents,
+    HighScoreRegisterEvents,
+    RegisterMenuEvents
+)
 from typing import Any
 from src.PacMan.game_logic.ingame.update_outcome import UpdateOutcome
+from src.PacMan.app_config.config import GAME_OVER_CD_TIME, LEVELS
+from src.PacMan.game_logic.registration import (
+    RegistrationProcess,
+    TriesError)
 import time
 if TYPE_CHECKING:
     from src.PacMan.game_logic.gamemanager.gamelogicmng import GameLogicManager
 import sys
-
-MAX_LEVEL = 3
-GAMEOVER_TIMER = 5
 
 
 class GameStateError(Exception):
@@ -101,17 +105,17 @@ class InstructionsMenuState(IGameState):
             if event == InstructionMenuEvents.RETURN:
                 return MainMenuState(self.context)
 
-#         return None
+        return None
 
     @staticmethod
     def _get_priority_event(events: dict[IEventEnums, dict[str, Any] | None]
                             ) -> IEventEnums | None:
         priority_order = [InstructionMenuEvents.RETURN]
 
-#         for event in priority_order:
-#             if event in events:
-#                 return event
-#         return list(events.keys())[0]
+        for event in priority_order:
+            if event in events:
+                return event
+        return list(events.keys())[0]
 
 
 class HighScoreMenuState(IGameState):
@@ -156,10 +160,12 @@ class PauseMenuState(IGameState):
                 if self.context.session:
                     self.context.session.timemng.start()
                 else:
-                    raise RuntimeError("Somehow ended up in pausemenu, without a valid session.")
+                    raise RuntimeError(
+                        "Somehow ended up in pausemenu"
+                        ", without a valid session.")
                 return InGameState(self.context)
             elif event == PauseMenuEvents.EXIT:
-                self.context.end_game_session()
+                self.context.session = None
                 return HighScoreRegisterState(self.context)
         return None
 
@@ -187,7 +193,6 @@ class InGameState(IGameState):
         super().__init__(context=context)
         if not self.context.session:
             self.context.session = self.context.create_game_session()
-            
 
     def update_logic(self,
                      events: dict[IEventEnums, dict[str, Any] | None] | None,
@@ -207,12 +212,12 @@ class InGameState(IGameState):
     @staticmethod
     def _get_priority_event(events: dict[IEventEnums, dict[str, Any] | None]
                             ) -> IEventEnums | None:
-        priority_order = [InGameEvents.PAUSE,
+        priority_order = [InGameEvents.LEVEL_SKIP,
+                          InGameEvents.PAUSE,
                           InGameEvents.PACMAN_NORTH,
                           InGameEvents.PACMAN_EAST,
                           InGameEvents.PACMAN_SOUTH,
                           InGameEvents.PACMAN_WEST]
-
         for event in priority_order:
             if event in events:
                 return event
@@ -224,9 +229,20 @@ class InGameState(IGameState):
                              ) -> IGameState | None:
         if event in self.PACMAN_STEPS.keys():
             return self._normal_ingame_update(delta_ticks=delta_ticks,
-                                              pacman_move=self.PACMAN_STEPS.get(event))
+                                              pacman_move=self
+                                              .PACMAN_STEPS
+                                              .get(event))
         elif event == InGameEvents.PAUSE:
             return PauseMenuState(self.context)
+
+        elif event == InGameEvents.LEVEL_SKIP:
+            if self.context.cheating:
+                if not self.context.final_level():
+                    return self._increment_level()
+                else:
+                    return GameOverPlayerWon(self.context)
+            else:
+                return None
         else:
             raise ValueError(f"Passed invalid event: {event} to"
                              " InGameState._process_event_enums.")
@@ -236,8 +252,11 @@ class InGameState(IGameState):
                               pacman_move: tuple[int, int] | None = None
                               ) -> IGameState | None:
         if self.context.session:
-            outcome: UpdateOutcome = self.context.session.update(pacman_move=pacman_move,
-                                                                 delta_ticks=delta_ticks)
+            outcome: UpdateOutcome = (self
+                                      .context
+                                      .session
+                                      .update(pacman_move=pacman_move,
+                                              delta_ticks=delta_ticks))
             if not outcome.value[0]:
                 return None
             else:
@@ -245,11 +264,11 @@ class InGameState(IGameState):
         return None
 
     def _increment_level(self) -> IGameState:
-        if self.context.player.level == MAX_LEVEL:
+        if self.context.player.level == LEVELS:
             raise RuntimeError(
                 "Can't increment level. Level is already final level.")
         self.context.player.level += 1
-        self.context.end_game_session()
+        self.context.session = None
         return InGameState(self.context)
 
     def _process_level_over(self, *,
@@ -265,7 +284,7 @@ class InGameState(IGameState):
 class GameOverPlayerLost(IGameState):
     def __init__(self, context: "GameLogicManager"):
         super().__init__(context=context)
-        self._timer: float = time.time() + GAMEOVER_TIMER
+        self._timer: float = time.time() + GAME_OVER_CD_TIME
 
     def update_logic(self,
                      events: dict[IEventEnums, dict[str, Any] | None] | None,
@@ -278,14 +297,15 @@ class GameOverPlayerLost(IGameState):
         return None
 
     @staticmethod
-    def _get_priority_event(events: dict[IEventEnums, dict[str, Any] | None]) -> IEventEnums | None:
+    def _get_priority_event(events: dict[IEventEnums, dict[str, Any] | None]
+                            ) -> IEventEnums | None:
         pass
 
 
 class GameOverPlayerWon(IGameState):
     def __init__(self, context: "GameLogicManager"):
         super().__init__(context=context)
-        self._timer: float = time.time() + GAMEOVER_TIMER
+        self._timer: float = time.time() + GAME_OVER_CD_TIME
 
     def update_logic(self,
                      events: dict[IEventEnums, dict[str, Any] | None] | None,
@@ -298,7 +318,8 @@ class GameOverPlayerWon(IGameState):
         return None
 
     @staticmethod
-    def _get_priority_event(events: dict[IEventEnums, dict[str, Any] | None]) -> IEventEnums | None:
+    def _get_priority_event(events: dict[IEventEnums, dict[str, Any] | None]
+                            ) -> IEventEnums | None:
         pass
 
 
@@ -313,37 +334,133 @@ class HighScoreRegisterState(InGameState):
         if events:
             event = self._validate_events(events, HighScoreRegisterEvents)
             if event == HighScoreRegisterEvents.CANCEL:
+                self.context.session = None
                 return MainMenuState(self.context)
             elif event == HighScoreRegisterEvents.REGISTER:
-                payload = events.get(HighScoreRegisterEvents.REGISTER)
-                if payload is None:
-                    raise RuntimeError("Tried to register without a payload.")
-
-                name = payload.get("name")
-                if not isinstance(name, str) or not name.strip():
-                    raise RuntimeError("Passed payload without a valid name.")
-
-                name = name.strip().lower().capitalize()
-                score = self.context.player.score
-
-                with self.context.dbm as db:
-                    if db.player_exists(name):
-                        db.update_if_better_score(name, score)
-                    else:
-                        db.add_player(name, score)
-                        
-                self.context.end_game_session()
-                return MainMenuState(self.context)
-
+                self.context.session = None
+                return RegisterMenuState(self.context)
         return None
 
     @staticmethod
     def _get_priority_event(events: dict[IEventEnums, dict[str, Any] | None]
                             ) -> IEventEnums | None:
-        priority_order = [HighScoreRegisterEvents.CANCEL,
-                          HighScoreRegisterEvents.REGISTER]
+        priority_order = [RegisterMenuEvents.REGISTER_NAME]
 
         for event in priority_order:
             if event in events:
                 return event
         return list(events.keys())[0]
+
+
+class RegistrationFailedState(IGameState):
+    def __init__(self, context: "GameLogicManager"):
+        super().__init__(context=context)
+        self._timer: float = time.time() + GAME_OVER_CD_TIME
+
+    def update_logic(self,
+                     events: dict[IEventEnums, dict[str, Any] | None] | None,
+                     delta_ticks: int
+                     ) -> Union["IGameState", None]:
+        if events:
+            raise RuntimeError("This state does not accept events.")
+        if time.time() > self._timer:
+            return MainMenuState(self.context)
+        return None
+
+    @staticmethod
+    def _get_priority_event(events: dict[IEventEnums, dict[str, Any] | None]
+                            ) -> IEventEnums | None:
+        pass
+
+
+class RegistrationSuccesState(IGameState):
+    def __init__(self, context: "GameLogicManager"):
+        super().__init__(context=context)
+        self._timer: float = time.time() + GAME_OVER_CD_TIME
+
+    def update_logic(self,
+                     events: dict[IEventEnums, dict[str, Any] | None] | None,
+                     delta_ticks: int
+                     ) -> Union["IGameState", None]:
+        if events:
+            raise RuntimeError("This state does not accept events.")
+        if time.time() > self._timer:
+            return MainMenuState(self.context)
+        return None
+
+    @staticmethod
+    def _get_priority_event(events: dict[IEventEnums, dict[str, Any] | None]
+                            ) -> IEventEnums | None:
+        pass
+
+
+class RegisterMenuState(IGameState):
+    def __init__(self, context: "GameLogicManager"):
+        self.context: "GameLogicManager" = context
+        self.context.registration = RegistrationProcess()
+
+    def update_logic(self,
+                     events: dict[IEventEnums, dict[str, Any] | None] | None,
+                     delta_ticks: int
+                     ) -> Union["IGameState", None]:
+        if events:
+            event = self._validate_events(events, RegisterMenuEvents)
+            if event == RegisterMenuEvents.ENTRY:
+                self._process_entry_event(events)
+            elif event == RegisterMenuEvents.REGISTER_NAME:
+                return self._process_register_event()
+        return None
+
+    @staticmethod
+    def _get_priority_event(events: dict[IEventEnums, dict[str, Any] | None]
+                            ) -> IEventEnums | None:
+        priority_order = [RegisterMenuEvents.ENTRY,
+                          RegisterMenuEvents.REGISTER_NAME]
+
+        for event in priority_order:
+            if event in events:
+                return event
+        return list(events.keys())[0]
+
+    def _process_entry_event(self,
+                             events: dict[IEventEnums, dict[str, Any] | None]
+                             ) -> None:
+        full_payload = events.get(RegisterMenuEvents.ENTRY)
+        if full_payload is None:
+            raise RuntimeError("Passed RegisterMenuEvents.ENTRY "
+                               "without a payload.")
+        if not isinstance(full_payload, dict):
+            raise ValueError("Payload is not a dictionary.")
+        char: str = str(full_payload.get("character"))
+        if self.context.registration:
+            self.context.registration.add_char_to_payload(char=char)
+        else:
+            raise RuntimeError("Somehow ended processing registration entries"
+                               "without an active RegistrationProcess-object.")
+
+    def _process_register_event(self) -> Union["IGameState", None]:
+        try:
+            if self.context.registration:
+                name = self.context.registration.get_name()
+            else:
+                raise RuntimeError("Somehow ended processing a register event"
+                                   "without an active "
+                                   "RegistrationProcess-object.")
+        except TriesError:
+            self.context.session = None
+            self.context.registration = None
+            return RegistrationFailedState(self.context)
+
+        if name:
+            name_clean = name.strip().lower().capitalize()
+            score = self.context.player.score
+
+            with self.context.dbm as db:
+                if db.player_exists(name_clean):
+                    db.update_if_better_score(name_clean, score)
+                else:
+                    db.add_player(name_clean, score)
+            self.context.session = None
+            self.context.registration = None
+            return RegistrationSuccesState(self.context)
+        return None

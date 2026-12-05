@@ -1,12 +1,20 @@
-from src.PacMan.game_logic.ingame.maze.maze import Maze, MazeFactory, MazeSnapshot
+from src.PacMan.game_logic.ingame.maze.maze import (Maze,
+                                                    MazeFactory,
+                                                    MazeSnapshot)
 from src.PacMan.game_logic.ingame.time.time import TimeManager, TimeMngSnapshot
 from src.PacMan.game_logic.ingame.time.time_sm import LevelActiveState
-from src.PacMan.game_logic.ingame.characters.pacman import Pacman, PacmanSnapshot
-from src.PacMan.game_logic.ingame.characters.ghosts.ghosts import GhostManager, GhostMngSnapshot
+from src.PacMan.game_logic.ingame.characters.pacman import (Pacman,
+                                                            PacmanSnapshot)
+from src.PacMan.game_logic.ingame.characters.ghosts.ghosts import (
+    GhostManager,
+    GhostMngSnapshot)
 from src.PacMan.game_logic.ingame.collision import CollisionManager
 from src.PacMan.game_logic.score_mng import ScoreManager
 from src.PacMan.game_logic.player import Player
-from src.PacMan.app_config.config import PACMAN_SPEED_PER_LVL, GHOST_SPEED_PER_LVL, MAZE_NR_CELLS, MAZE_SEED
+from src.PacMan.app_config.config import (PACMAN_SPEED_PER_LVL,
+                                          GHOST_SPEED_PER_LVL,
+                                          MAZE_NR_CELLS,
+                                          MAZE_SEED)
 from src.PacMan.game_logic.ingame.update_outcome import UpdateOutcome
 from dataclasses import dataclass
 
@@ -22,10 +30,12 @@ class GameSessionSnapshot:
 class GameSession:
     """
     The GameSession is responsible for holding the state of a single session.
-    It contains the character manager, the time manager, the maze and the collision manager. 
+    It contains the character manager, the time manager, the maze and the
+    collision manager.
     """
 
-    def __init__(self, *, maze: Maze,
+    def __init__(self, *,
+                 maze: Maze,
                  timemng: TimeManager,
                  pacman: Pacman,
                  ghostmng: GhostManager,
@@ -47,7 +57,10 @@ class GameSession:
             self.pacman.update(delta_ticks=delta_ticks,
                                new_direction=pacman_move)
             self.ghost_mng.update(delta_ticks,
-                                  self.pacman.new_position.get_position_from_tile(),
+                                  (self
+                                   .pacman
+                                   .new_position
+                                   .get_position_from_tile()),
                                   self.pacman.direction)
             outcome = self.collision_mng.update()
         return outcome
@@ -63,27 +76,30 @@ class GameSession:
                                    maze=maze_ss)
 
 
-class GameSessionFactory:
-    def create_game_new_game(self, level: int, scoremng: ScoreManager, player: Player, friendly_ghosts: bool) -> GameSession:
-        if type(level) is not int:
-            raise ValueError("level-variable is not an int.")
-        if level not in MAZE_SEED.keys():
-            raise ValueError(f"level-variable is invalid number: {level}")
-        new_maze = MazeFactory(nb_cells=MAZE_NR_CELLS,
-                               seed=MAZE_SEED[level]).make_maze()
-        new_pacman = Pacman(new_maze, speed=PACMAN_SPEED_PER_LVL[level])
-        new_timemng = TimeManager()
-        new_ghostmng = GhostManager(
-            new_maze, speed=GHOST_SPEED_PER_LVL[level])
-        new_collisionmng = CollisionManager(maze=new_maze,
-                                            pacman=new_pacman,
-                                            ghostmng=new_ghostmng,
-                                            timemng=new_timemng,
-                                            player=player,
-                                            scoremng=scoremng,
-                                            friendly_ghosts=friendly_ghosts)
-        return GameSession(maze=new_maze,
-                           timemng=new_timemng,
-                           pacman=new_pacman,
-                           ghostmng=new_ghostmng,
-                           collisionmng=new_collisionmng)
+def create_new_session(level: int,
+                       scoremng: ScoreManager,
+                       player: Player,
+                       friendly_ghosts: bool) -> GameSession:
+    if type(level) is not int:
+        raise ValueError("level-variable is not an int.")
+    if level not in MAZE_SEED.keys():
+        raise ValueError(f"level-variable is invalid number: {level}")
+    new_maze: Maze = MazeFactory(nb_cells=MAZE_NR_CELLS,
+                                 seed=MAZE_SEED[level]).make_maze()
+    new_pacman: Pacman = Pacman(new_maze, speed=PACMAN_SPEED_PER_LVL[level])
+    new_timemng: TimeManager = TimeManager()
+    new_ghostmng: GhostManager = GhostManager(
+        new_maze, speed=GHOST_SPEED_PER_LVL[level])
+    new_collisionmng: CollisionManager = CollisionManager(
+        maze=new_maze,
+        pacman=new_pacman,
+        ghostmng=new_ghostmng,
+        timemng=new_timemng,
+        player=player,
+        scoremng=scoremng,
+        friendly_ghosts=friendly_ghosts)
+    return GameSession(maze=new_maze,
+                       timemng=new_timemng,
+                       pacman=new_pacman,
+                       ghostmng=new_ghostmng,
+                       collisionmng=new_collisionmng)
