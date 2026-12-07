@@ -3,10 +3,9 @@ from unittest.mock import Mock, call
 
 import pytest
 
-import src.PacMan.game_logic.gamemanager.gamesession as gamesession_module
 from src.PacMan.game_logic.gamemanager.gamesession import (
     GameSession,
-    GameSessionFactory,
+    create_new_session,
 )
 from src.PacMan.game_logic.ingame.time.time_sm import (
     CountDownState,
@@ -164,7 +163,7 @@ def test_view_collects_component_snapshots() -> None:
 @pytest.mark.parametrize("level", [0, -1, True, 1.5, "1", None])
 def test_factory_rejects_unsupported_levels(level: Any) -> None:
     with pytest.raises(ValueError):
-        GameSessionFactory().create_game_new_game(
+        create_new_session(
             cast(Any, level),
             Mock(),
             Mock(),

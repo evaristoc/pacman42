@@ -11,7 +11,10 @@ from src.PacMan.game_logic.gamemanager.game_sm import (
     MainMenuState,
     PauseMenuState,
     GameOverPlayerLost,
-    GameOverPlayerWon
+    GameOverPlayerWon,
+    RegisterMenuState,
+    RegistrationSuccesState,
+    RegistrationFailedState
 )
 from src.PacMan.game_logic.ingame.update_outcome import UpdateOutcome
 from src.PacMan.validation_contracts.event_enums import (
@@ -20,6 +23,9 @@ from src.PacMan.validation_contracts.event_enums import (
     InstructionMenuEvents,
     MainMenuEvents,
     PauseMenuEvents,
+    RegisterMenuEvents,
+    RegistrationFailedEvents,
+    RegistrationSuccesEvents
 )
 
 
@@ -240,11 +246,10 @@ def test_menu_to_game_pause_resume_game_over_and_registration() -> None:
 
     if state:
         state = state.update_logic(
-            {HighScoreRegisterEvents.REGISTER: {"name": "Ada"}},
+            {HighScoreRegisterEvents.REGISTER: None},
             6,
         )
-    assert isinstance(state, MainMenuState)
-    db.add_player.assert_called_once_with("Ada", 300)
+    assert isinstance(state, RegisterMenuState)
 
 
 def test_high_score_cancel_returns_to_menu_without_setting_name() -> None:
@@ -256,20 +261,6 @@ def test_high_score_cancel_returns_to_menu_without_setting_name() -> None:
     )
 
     assert isinstance(result, MainMenuState)
-    context.player.set_name.assert_not_called()
-
-
-@pytest.mark.parametrize("payload", [None, {}])
-def test_register_without_name_returns_to_menu_without_setting_name(
-    payload: dict[str, str] | None,
-) -> None:
-    context = make_context()
-    with pytest.raises(RuntimeError):
-        HighScoreRegisterState(context).update_logic(
-            {HighScoreRegisterEvents.REGISTER: payload},
-            1,
-        )
-
     context.player.set_name.assert_not_called()
 
 

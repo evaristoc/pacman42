@@ -21,7 +21,6 @@ def test_board_config_applies_defaults():
         "nb_cells": 5,
         "hub_panels_prop": 5,
         "size": 500,
-        "level_skip": False,
         "lives": 1,
     }
 
@@ -80,7 +79,6 @@ def test_app_entries_assembles_board_from_top_level_fields():
         "nb_cells": 5,
         "hub_panels_prop": 3,
         "size": 600,
-        "level_skip": True,
         "lives": 1,
     }
 
@@ -108,6 +106,5 @@ def test_app_entries_preserves_explicit_board_configuration():
         "nb_cells": 12,
         "hub_panels_prop": 2,
         "size": 650,
-        "level_skip": True,
         "lives": 3,
     }
