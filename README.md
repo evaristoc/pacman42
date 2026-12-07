@@ -236,8 +236,61 @@ State transitions occurred when `renderer` detected an event and communicated it
 
 ## Project Management
 
-• A Project Management section, with a brief overview of how you managed the
-project and a link to the dedicated project management directory.
+Cronologically we did the following:
+
+### First Week: Project Planning and Architectural Concepts
+
+We evaluated the core dimensions that form the foundation of software development project planning:
+
+<svg xmlns="http://w3.org" viewBox="0 0 900 720" width="900" height="720">
+<rect width="900" height="720" fill="#0f172a" rx="16" />
+<text x="450" y="48" font-family="sans-serif" font-size="24" font-weight="bold" fill="#f8fafc" text-anchor="middle">Software Project Management Pillars</text>
+<text x="450" y="72" font-family="sans-serif" font-size="14" fill="#94a3b8" text-anchor="middle">How domain understanding, system structure, and execution align</text>
+<polygon points="450,185 210,565 690,565" fill="#1e293b" fill-opacity="0.25" stroke="#334155" stroke-width="4" stroke-linejoin="round" />
+<line x1="450" y1="185" x2="450" y2="435" stroke="#475569" stroke-width="2" stroke-dasharray="6,6" />
+<line x1="210" y1="565" x2="450" y2="435" stroke="#475569" stroke-width="2" stroke-dasharray="6,6" />
+<line x1="690" y1="565" x2="450" y2="435" stroke="#475569" stroke-width="2" stroke-dasharray="6,6" />
+<g transform="translate(265, 355)">
+<rect x="-105" y="-22" width="210" height="44" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+<text x="0" y="-3" font-family="sans-serif" font-size="12" font-weight="bold" fill="#e2e8f0" text-anchor="middle">Models define scope &amp; features</text>
+<text x="0" y="13" font-family="sans-serif" font-size="12" fill="#94a3b8" text-anchor="middle">("What" becomes "Tasks")</text>
+</g>
+<g transform="translate(635, 355)">
+<rect x="-105" y="-22" width="210" height="44" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+<text x="0" y="-3" font-family="sans-serif" font-size="12" font-weight="bold" fill="#e2e8f0" text-anchor="middle">Domain shapes boundaries</text>
+<text x="0" y="13" font-family="sans-serif" font-size="12" fill="#94a3b8" text-anchor="middle">("What" informs "How")</text>
+</g>
+<g transform="translate(450, 565)">
+<rect x="-125" y="-22" width="250" height="44" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+<text x="0" y="-3" font-family="sans-serif" font-size="12" font-weight="bold" fill="#e2e8f0" text-anchor="middle">Modules isolate dependencies</text>
+<text x="0" y="13" font-family="sans-serif" font-size="12" fill="#94a3b8" text-anchor="middle">(Enables parallel work)</text>
+</g>
+<g transform="translate(450, 185)">
+<rect x="-140" y="-55" width="280" height="110" rx="14" fill="#1e3a8a" stroke="#3b82f6" stroke-width="2.5" />
+<text x="0" y="-20" font-family="sans-serif" font-size="18" font-weight="bold" fill="#f8fafc" text-anchor="middle">1. Software Modeling</text>
+<text x="0" y="4" font-family="sans-serif" font-size="13" font-weight="bold" fill="#93c5fd" text-anchor="middle">THE "WHAT" (Problem Space)</text>
+<text x="0" y="26" font-family="sans-serif" font-size="13" fill="#cbd5e1" text-anchor="middle">Domain entities, rules &amp; workflows</text>
+</g>
+<g transform="translate(210, 565)">
+<rect x="-140" y="-55" width="280" height="110" rx="14" fill="#064e3b" stroke="#10b981" stroke-width="2.5" />
+<text x="0" y="-20" font-family="sans-serif" font-size="18" font-weight="bold" fill="#f8fafc" text-anchor="middle">2. Work Decomposition</text>
+<text x="0" y="4" font-family="sans-serif" font-size="13" font-weight="bold" fill="#6ee7b7" text-anchor="middle">THE "WHEN &amp; WHO" (Execution)</text>
+<text x="0" y="26" font-family="sans-serif" font-size="13" fill="#cbd5e1" text-anchor="middle">Epics, user stories, tasks &amp; milestones</text>
+</g>
+<g transform="translate(690, 565)">
+<rect x="-140" y="-55" width="280" height="110" rx="14" fill="#4c1d95" stroke="#8b5cf6" stroke-width="2.5" />
+<text x="0" y="-20" font-family="sans-serif" font-size="18" font-weight="bold" fill="#f8fafc" text-anchor="middle">3. Architectural Organization</text>
+<text x="0" y="4" font-family="sans-serif" font-size="13" font-weight="bold" fill="#c4b5fd" text-anchor="middle">THE "HOW" (Solution Space)</text>
+<text x="0" y="26" font-family="sans-serif" font-size="13" fill="#cbd5e1" text-anchor="middle">Services, modules, layers &amp; interfaces</text>
+</g>
+<g transform="translate(450, 435)">
+<circle cx="0" cy="0" r="68" fill="#78350f" stroke="#f59e0b" stroke-width="2.5" />
+<text x="0" y="-16" font-family="sans-serif" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="middle">4. Team &amp;</text>
+<text x="0" y="2" font-family="sans-serif" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="middle">Delivery Flow</text>
+<text x="0" y="22" font-family="sans-serif" font-size="11" fill="#fef08a" text-anchor="middle">(Conway's Law &amp;</text>
+<text x="0" y="35" font-family="sans-serif" font-size="11" fill="#fef08a" text-anchor="middle">Feedback Loops)</text>
+</g>
+</svg>
 
 ---
 
