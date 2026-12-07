@@ -17,7 +17,7 @@ MYPY_FLAGS = --warn-return-any --warn-unused-ignores \
 .PHONY: install run debug clean lint lint-strict package
 
 install:
-	@echo -e -e "\033[0;34mStarting project installation\033[0m"
+	@echo -e "\033[0;34mStarting project installation\033[0m"
 	@if ! command -v uv > /dev/null 2>&1; then \
 		echo -e "\033[0;31mERROR: 'uv' was not found. Please verify that uv is installed and accessible from global path. Exiting.\033[0m"; \
 		exit 1; \
