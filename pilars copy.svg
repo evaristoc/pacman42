@@ -1,0 +1,94 @@
+<svg xmlns="http://w3.org" viewBox="0 0 900 720" width="900" height="720">
+  <defs>
+    <style>
+      .bg { fill: #0f172a; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 24px; font-weight: 700; fill: #f8fafc; text-anchor: middle; }
+      .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 14px; fill: #94a3b8; text-anchor: middle; }
+      .pillar-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 18px; font-weight: 700; fill: #f8fafc; text-anchor: middle; }
+      .pillar-sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13px; fill: #cbd5e1; text-anchor: middle; }
+      .edge-label-bg { fill: #1e293b; stroke: #334155; stroke-width: 1.5; }
+      .edge-label { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 600; fill: #e2e8f0; text-anchor: middle; }
+      .center-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #ffffff; text-anchor: middle; }
+      .center-sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11px; fill: #fef08a; text-anchor: middle; }
+    </style>
+
+    <!-- Subtle glow filters -->
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="900" height="720" class="bg" rx="16" />
+
+  <!-- Header -->
+  <text x="450" y="48" class="title">Software Project Management Pillars</text>
+  <text x="450" y="72" class="subtitle">How domain understanding, system structure, and execution align</text>
+
+  <!-- Triangle Connecting Lines -->
+  <polygon points="450,185 210,565 690,565" fill="none" stroke="#334155" stroke-width="4" stroke-linejoin="round" />
+  <polygon points="450,185 210,565 690,565" fill="#1e293b" fill-opacity="0.25" />
+
+  <!-- Radiating Spokes to Center (4th Pillar: Team & Delivery Process) -->
+  <line x1="450" y1="185" x2="450" y2="435" stroke="#475569" stroke-width="2" stroke-dasharray="6,6" />
+  <line x1="210" y1="565" x2="450" y2="435" stroke="#475569" stroke-width="2" stroke-dasharray="6,6" />
+  <line x1="690" y1="565" x2="450" y2="435" stroke="#475569" stroke-width="2" stroke-dasharray="6,6" />
+
+  <!-- Left Edge Label: Modeling <-> Work Decomposition -->
+  <g transform="translate(265, 355)">
+    <rect x="-105" y="-22" width="210" height="44" rx="8" class="edge-label-bg" />
+    <text x="0" y="-3" class="edge-label">Models define scope &amp; features</text>
+    <text x="0" y="13" class="edge-label" fill="#94a3b8" font-weight="400">("What" becomes "Tasks")</text>
+  </g>
+
+  <!-- Right Edge Label: Modeling <-> Architecture -->
+  <g transform="translate(635, 355)">
+    <rect x="-105" y="-22" width="210" height="44" rx="8" class="edge-label-bg" />
+    <text x="0" y="-3" class="edge-label">Domain shapes boundaries</text>
+    <text x="0" y="13" class="edge-label" fill="#94a3b8" font-weight="400">("What" informs "How")</text>
+  </g>
+
+  <!-- Bottom Edge Label: Work Decomposition <-> Architecture -->
+  <g transform="translate(450, 565)">
+    <rect x="-125" y="-22" width="250" height="44" rx="8" class="edge-label-bg" />
+    <text x="0" y="-3" class="edge-label">Modules isolate dependencies</text>
+    <text x="0" y="13" class="edge-label" fill="#94a3b8" font-weight="400">(Enables parallel work)</text>
+  </g>
+
+  <!-- TOP NODE: Software Modeling -->
+  <g transform="translate(450, 185)">
+    <rect x="-140" y="-55" width="280" height="110" rx="14" fill="#1e3a8a" stroke="#3b82f6" stroke-width="2.5" filter="url(#glow)" />
+    <text x="0" y="-20" class="pillar-title">1. Software Modeling</text>
+    <text x="0" y="4" class="pillar-sub" font-weight="600" fill="#93c5fd">THE "WHAT" (Problem Space)</text>
+    <text x="0" y="26" class="pillar-sub">Domain entities, rules &amp; workflows</text>
+  </g>
+
+  <!-- BOTTOM-LEFT NODE: Work Decomposition -->
+  <g transform="translate(210, 565)">
+    <rect x="-140" y="-55" width="280" height="110" rx="14" fill="#064e3b" stroke="#10b981" stroke-width="2.5" filter="url(#glow)" />
+    <text x="0" y="-20" class="pillar-title">2. Work Decomposition</text>
+    <text x="0" y="4" class="pillar-sub" font-weight="600" fill="#6ee7b7">THE "WHEN &amp; WHO" (Execution)</text>
+    <text x="0" y="26" class="pillar-sub">Epics, user stories, tasks &amp; milestones</text>
+  </g>
+
+  <!-- BOTTOM-RIGHT NODE: Architectural Organization -->
+  <g transform="translate(690, 565)">
+    <rect x="-140" y="-55" width="280" height="110" rx="14" fill="#4c1d95" stroke="#8b5cf6" stroke-width="2.5" filter="url(#glow)" />
+    <text x="0" y="-20" class="pillar-title">3. Architectural Organization</text>
+    <text x="0" y="4" class="pillar-sub" font-weight="600" fill="#c4b5fd">THE "HOW" (Solution Space)</text>
+    <text x="0" y="26" class="pillar-sub">Services, modules, layers &amp; interfaces</text>
+  </g>
+
+  <!-- CENTER HUB: 4th Pillar (Team & Delivery Process) -->
+  <g transform="translate(450, 435)">
+    <circle cx="0" cy="0" r="68" fill="#78350f" stroke="#f59e0b" stroke-width="2.5" filter="url(#glow)" />
+    <text x="0" y="-16" class="center-title">4. Team &amp;</text>
+    <text x="0" y="2" class="center-title">Delivery Flow</text>
+    <text x="0" y="22" class="center-sub">(Conway's Law &amp;</text>
+    <text x="0" y="35" class="center-sub">Feedback Loops)</text>
+  </g>
+
+  <!-- Footer Note -->
+  <text x="450" y="688" class="subtitle" font-size="12">Tip: Copy this SVG code into a .svg file to view, scale infinitely, or edit in Figma / Illustrator.</text>
+</svg>

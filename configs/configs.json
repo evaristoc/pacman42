@@ -1,8 +1,9 @@
 {
    "size": 500,
    "hub_panels_prop": 5,
-   "cheat": 1,
-   "bg_color": "0xFFFFFFFF",
-   "walls_color": "0xFF111111",
-   "pellet_color": "0xFF0000FF"
+   "cheat": 0,
+   "bg_color": "0xFF0099",
+   //"walls_color": "0x44FFFF",
+   "walls_color": "0x0101F2",
+   "pellet_color": "0xAAAA00"
 }
