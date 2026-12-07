@@ -8,27 +8,25 @@ Pacman42 is a Pac-Man-style maze game developed as part of the 42 curriculum. Th
 
 The project focuses on developing a playable game while applying software development principles, problem-solving skills and collaborative teamwork.
 
-This repository contains the game implementation and the supporting resources developed by the team throughout the project.
+This project implements the requested features according to the requirements in the project's subject, such as:
+
+* Procedurally generated mazes – Mazes are generated rather than relying exclusively on a fixed Pac-Man layout.
+
+* Configurable gameplay – Certain game settings can be adjusted.
+
+* Cheat mode – The project includes a cheating feature, which can be set in the configuration file.
+
+* MLX-like functionalities
+
+In this project we have implementad a `Pygame`-based `MLX`-Emulator, rather than the `MLX` library itself for building the GUI.
+
+Furthermore, we used this project as an opportunity to familiarize ourselves with an Agile-inspired workflow.
 
 ### Game Overview
 
 Pacman42 is a maze-based arcade game inspired by the classic Pac-Man. The player controls Pac-Man through a maze, collecting dots while avoiding enemies (ghosts) that move throughout the maze.
 
 The objective is to collect all the required dots without being caught by the ghosts. The player must navigate the maze carefully, using its corridors to avoid enemies. The game ends when the player completes the objective or loses all available lives.
-
-This project implements the requested features according to the requirements that read on the subject, such as:
-
-* Procedurally generated mazes – Mazes are generated rather than relying exclusively on a fixed Pac-Man layout.
-
-* Configurable gameplay – Certain game settings can be adjusted.
-
-* Cheat mode – The project includes a cheat-related feature, also configurable
-
-* MLX-like functionalities
-
-More specific to this project is the implementation of a MLX-Emulator rather than the MLX library itself on the rendering side.
-
-We took the opportunity to also emphasize non-functional activities such as architecture, development life cycle and collaborative work.
 
 ---
 
@@ -38,8 +36,7 @@ We took the opportunity to also emphasize non-functional activities such as arch
 
 * Python 3.11 or newer
 * `uv`
-* A graphical desktop environment
-* This project is thought for linux os but it has been partially developed on win os
+* This project was developed for a linux environment, but it has been partially developed on win os
 
 The project dependencies are declared in `pyproject.toml`.
 
@@ -99,8 +96,6 @@ To run the test suite with pytest:
 make test
 ```
 
-Tests are located in the `tests/` directory.
-
 Run the flake8 linter and the mypy type checker:
 
 ```
@@ -113,7 +108,7 @@ The repository is configured with strict function annotations in the mypy settin
 
 ## Configuration
 
-Our Pacman42 uses a simple JSON configuration file to define a small set of game settings. We deliberately kept configuration options limited to preserve the intended gameplay experience and avoid unnecessary complexity. Default values are provided, allowing the game to run without requiring user adjustments.
+Our Pacman42 uses a simple JSON file for the configuration of user controlled settings. We deliberately kept configuration options limited to preserve the intended gameplay experience and avoid unnecessary complexity. Default values are provided, allowing the game to run without requiring user adjustments.
 
 The user can configure the size of the board (it assumes a square board), and background, walls and gums colors
 
@@ -137,52 +132,49 @@ A seeded generator provides a reproducible maze. For each level a fixed seed is 
 
 ## Implementation
 
-One aspect that characterizes our implementation is the enforcement of contract-driven validation to control for assets, data structures and communication between modules. We strived for find patterns that could be normalized so extending the project would consist on implementing a set of steps that were always similar or even equal.
-
-The result was a project that is easy to extend and debug.
+One aspect that characterizes our implementation is the enforcement of contract-driven validation to control for assets, data structures and communication between modules. We strived to develop patterns that make working on the codebase predictable and straighforward. In our experience, this way of working has made the project easy to extend and debug.
 
 Below the reader can find a simplified flowchart of the project indicating the main steps and their sequences.
 
 ```mermaid
 
 flowchart TD
-  start@{ shape: circ, label: "start" } e1@ --> Application
-  Application["pac-man.py"] e2@--> Controller
-  Store["Store"] -.->|instantiated by|Assembler
-  GameLogicMng -.-> |instantiated by|Assembler
-  RendererLogic["RendererLogic"] -.->|instantiated by|Assembler
-  AssetsUpload["AssetLoading"] -.->|instantiated by|Assembler
-  Contracts["Contracts"] -.->|used by|Assembler
-  Assembler["Assembler"] e3@-->|called by| Controller
+  start@{ shape: circ, label: "start" } --> Application
+  Application["pac-man.py"] --> Assembler["Assembler"]
+  Assembler["Assembler"]--> Store["Store"]
+  Assembler["Assembler"]--> GameLogicMng
+  Assembler["Assembler"]--> Controller 
   subgraph Initialization
   Controller
   Application
+  Assembler
   end
   subgraph Controller
-   GameLogicInst
-   RendererInst
-   StoreInst
+   GameLogicInit
+   RendererInit
+   StoreInit
    Assets_and_Handlers
   end
-  Controller e4@---> GameLoop
+  subgraph GameLogic
+   GameLogicMng
+   Store
+  end
+  Controller ---> GameLoop
   subgraph GameLoop
    Actions
   end
   subgraph GameLogicMng
      States
   end
- GameLogicMng e6@--> |gamestates|GameLoop --> GameLoop e5@--> |events|GameLogicMng 
- GameLoop e8@--> stop@{ shape: sm-circ, label: "stop" }
- GameLogicMng e7@--> |store data|Store
+ GameLogicMng e3@ --> Contracts  e4@ --> |gamestates|GameLoop --> GameLoop e1@ -->  Contracts e2@ --> |events|GameLogicMng 
+ GameLoop --> stop@{ shape: sm-circ, label: "stop" }
+ GameLogicMng --> |store data|Store
 
 e1@{ step: 1 }
 e2@{ step: 2 }
 e3@{ step: 3 }
 e4@{ step: 4 }
-e5@{ step: 5 }
-e6@{ step: 6 }
-e7@{ step: 7 }
-e8@{ step: 8 }
+
 style start fill:#bbf
 style Initialization fill: #d132
 ```
@@ -191,7 +183,7 @@ style Initialization fill: #d132
 
 ## Project Management
 
-Cronologically we did the following:
+This section provides a chronological overview of the development process.
 
 ### Weeks 0 and 1: Project Planning and Architectural Concepts
 
@@ -253,11 +245,11 @@ We emphasized on the architectural features and architecture was part of our ear
 
 #### 2. Work Decomposition
 
-* We would manage the project by borrowing from **Agile**, embracing the Agile values as the base of our work over the strict use of the terminology and concepts. Terms and artifacts that would not work for us were discharged or modified to suit our needs as a team.
+* We have structured the management of the project by borrowing from **Agile**. Mostly, we focused on embracing the Agile values as the base of our work, rather than being strict in the usage of specific terminology and concepts. Terms and artifacts that would not work for us were discharged or modified to suit our needs as a team.
 * We implemented elements of **Scrum** for time-boxing, in particular the implementation of the Sprint (which we could better refer as _Iteration_), Sprint Planning, Increments with Sprint Goals, and Reviews. We also used **Kanban** for visualization.
-* We agreed to approach the development using the **walking skeleton** approach, with increments per sprint. However, considering the size of the team we would also make a **vertical slicing** of the project after identifying critical modules that we agreed to call _Domains_.
-* All our work was done in [Github](https://github.com/evaristoc/pacman42). The reason of our choice was that it provided several tools that facilitated the management of the project.
-* For each Sprint we implemented the **GitFlow development workflow**. For demostration purposes we also included Github workflows to protect the `master branch`, and for valid tests and formatting.
+* We agreed to approach the development using the **walking skeleton** development style, with increments per sprint. However, considering the size of the team we would also make a **vertical slicing** of the project after identifying critical modules that we agreed to call _Domains_.
+* All our work was done in [Github](https://github.com/evaristoc/pacman42). We chose Github, because it provides several tools that help with the management of the project.
+* For each Sprint we implemented the **GitFlow development workflow**. For practicing purposes we also included Github workflows to protect the `master branch`, and for valid tests and formatting.
 
 #### 3. Software Modelling
 
@@ -274,17 +266,27 @@ We discussed and implemented several patterns in project, such as:
 
 We evaluated some of the constraints of the project, most specifically the limitation in the use of the graphic libraries. Instead of using minilibx, we decided to work on an emulator of that library in `pygame`. The reasoning was that the `pygame` library already offered some capabilities to work with that on low level and we were counting on a much more robust library than `minilibx`.
 
-### Weeks 2 - 10: Development
+### Weeks 2 - 10: Development Process
 
-We used the _Issues_ tool of Github to assign tasks. Our progress was made public and it is currently well document in our Github repository.
+The development process took place from middle of october (2026) untill the end of november (2026). In this phase we have used several Github-features to divide the work and structure the planning. To see the details of the development increments, please visit the main page of the [Github-repository](https://github.com/evaristoc/pacman42).
 
-/////Overview for issues
+#### Issues
 
-Our Kanban is also public and can be found [here](https://github.com/users/evaristoc/projects/6/views/1).
+To organize this project we made extensive use of Github's _Issues_ feature. We have used issues in several ways. First of all, we used them to define _Tasks_ and _Bugs_ to divide the work amongst ourselves. We also used issues to set the goals each _Sprint_ and to divide the project into _Domains_. Progress on these issues has been published and it is currently well documented in the Github-repository. The issues page can be found [here](https://github.com/evaristoc/pacman42/issues)
 
-![alt text](image.png)
+Example of an issue:
+![alt text](readme_assets/issue.png)
 
----
+</br>
+
+#### Kanban
+
+As an overarching planning structure we used a Kanban-project Our Kanban is also public and can be found [here](https://github.com/users/evaristoc/projects/6/views/1).
+
+Example of the kanban:
+![alt text](readme_assets/kanban.png)
+
+
 
 ## Software Architecture
 
