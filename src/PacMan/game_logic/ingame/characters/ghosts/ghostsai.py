@@ -199,4 +199,4 @@ class ClydeAI(AIStrategy):
 
     @staticmethod
     def _distance(pos1: tuple[int, int], pos2: tuple[int, int]) -> float:
-        return ((pos1[0] - pos2[0])**2 + (pos1[1]-pos2[1])**2)**(1/2)
+        return float((pos1[0] - pos2[0])**2 + (pos1[1]-pos2[1])**2)**(1/2)

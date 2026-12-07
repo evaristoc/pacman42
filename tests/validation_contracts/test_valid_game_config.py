@@ -18,11 +18,13 @@ def test_board_config_applies_defaults():
 
     assert result.model_dump() == {
         "cheat": False,
-        "nb_cells": 5,
+        "nb_cells": 10,
         "hub_panels_prop": 5,
         "size": 500,
-        "level_skip": False,
-        "lives": 1,
+        "lives": 3,
+        "bg_color": 0x000000,
+        "walls_color": 0x0101F2,
+        "pellet_color": 0xFFFFFF
     }
 
 
@@ -34,8 +36,8 @@ def test_board_config_applies_defaults():
     "field, value",
     [
         ("nb_cells", 5),
-        ("nb_cells", 30),
-        ("hub_panels_prop", 0),
+        ("nb_cells", 15),
+        ("hub_panels_prop", 1),
         ("hub_panels_prop", 5),
         ("size", 500),
         ("size", 750),
@@ -51,7 +53,7 @@ def test_board_config_accepts_valid_boundary_values(field, value):
     "field, value",
     [
         ("nb_cells", 4),
-        ("nb_cells", 31),
+        ("nb_cells", 30),
         ("hub_panels_prop", -1),
         ("hub_panels_prop", 6),
         ("size", 499),
@@ -69,10 +71,16 @@ def test_board_config_rejects_out_of_range_values(field, value):
 
 def test_app_entries_assembles_board_from_top_level_fields():
     result = ValidAppEntriesConfig(
-        cheat=True,
-        size=600,
-        hub_panels_prop=3,
-        level_skip=True,
+        board={
+            "cheat": True,
+            "nb_cells": 5,
+            "size": 600,
+            "hub_panels_prop": 3,
+            "lives": 3,
+            "bg_color": "0x000000",
+            "walls_color": "0x0101F2",
+            "pellet_color": "0xFFFFFF"
+        }
     )
 
     assert result.board.model_dump() == {
@@ -80,8 +88,10 @@ def test_app_entries_assembles_board_from_top_level_fields():
         "nb_cells": 5,
         "hub_panels_prop": 3,
         "size": 600,
-        "level_skip": True,
-        "lives": 1,
+        "lives": 3,
+        "bg_color": 0x000000,
+        "walls_color": 0x0101F2,
+        "pellet_color": 0xFFFFFF
     }
 
 
@@ -92,22 +102,24 @@ def test_app_entries_assembles_board_from_top_level_fields():
 def test_app_entries_preserves_explicit_board_configuration():
     result = ValidAppEntriesConfig(
         board={
-            "cheat": True,
             "nb_cells": 12,
             "hub_panels_prop": 2,
-            "size": 650,
-            "level_skip": True,
             "lives": 3,
+            "bg_color": "0x000000",
+            "walls_color": "0x0101F2",
+            "pellet_color": "0xFFFFFF"
         },
         size=700,
-        cheat=False,
+        cheat=True,
     )
 
     assert result.board.model_dump() == {
-        "cheat": True,
+        "cheat": False,
         "nb_cells": 12,
         "hub_panels_prop": 2,
-        "size": 650,
-        "level_skip": True,
+        "size": 500,
         "lives": 3,
+        "bg_color": 0x000000,
+        "walls_color": 0x0101F2,
+        "pellet_color": 0xFFFFFF
     }

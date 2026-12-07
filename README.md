@@ -8,27 +8,25 @@ Pacman42 is a Pac-Man-style maze game developed as part of the 42 curriculum. Th
 
 The project focuses on developing a playable game while applying software development principles, problem-solving skills and collaborative teamwork.
 
-This repository contains the game implementation and the supporting resources developed by the team throughout the project.
+This project implements the requested features according to the requirements in the project's subject, such as:
+
+* Procedurally generated mazes – Mazes are generated rather than relying exclusively on a fixed Pac-Man layout.
+
+* Configurable gameplay – Certain game settings can be adjusted.
+
+* Cheat mode – The project includes a cheating feature, which can be set in the configuration file.
+
+* MLX-like functionalities
+
+In this project we have implementad a `Pygame`-based `MLX`-Emulator, rather than the `MLX` library itself for building the GUI.
+
+Furthermore, we used this project as an opportunity to familiarize ourselves with an Agile-inspired workflow.
 
 ### Game Overview
 
 Pacman42 is a maze-based arcade game inspired by the classic Pac-Man. The player controls Pac-Man through a maze, collecting dots while avoiding enemies (ghosts) that move throughout the maze.
 
 The objective is to collect all the required dots without being caught by the ghosts. The player must navigate the maze carefully, using its corridors to avoid enemies. The game ends when the player completes the objective or loses all available lives.
-
-This project implements the requested features according to the requirements that read on the subject, such as:
-
-* Procedurally generated mazes – Mazes are generated rather than relying exclusively on a fixed Pac-Man layout.
-
-* Configurable gameplay – Certain game settings can be adjusted.
-
-* Cheat mode – The project includes a cheat-related feature, also configurable
-
-* MLX-like functionalities
-
-More specific to this project is the implementation of a MLX-Emulator rather than the MLX library itself on the rendering side.
-
-We took the opportunity to also emphasize non-functional activities such as architecture, development life cycle and collaborative work.
 
 ---
 
@@ -38,8 +36,7 @@ We took the opportunity to also emphasize non-functional activities such as arch
 
 * Python 3.11 or newer
 * `uv`
-* A graphical desktop environment
-* This project is thought for linux os but it has been partially developed on win os
+* This project was developed for a linux environment, but it has been partially developed on win os
 
 The project dependencies are declared in `pyproject.toml`.
 
@@ -99,8 +96,6 @@ To run the test suite with pytest:
 make test
 ```
 
-Tests are located in the `tests/` directory.
-
 Run the flake8 linter and the mypy type checker:
 
 ```
@@ -113,7 +108,7 @@ The repository is configured with strict function annotations in the mypy settin
 
 ## Configuration
 
-Our Pacman42 uses a simple JSON configuration file to define a small set of game settings. We deliberately kept configuration options limited to preserve the intended gameplay experience and avoid unnecessary complexity. Default values are provided, allowing the game to run without requiring user adjustments.
+Our Pacman42 uses a simple JSON file for the configuration of user controlled settings. We deliberately kept configuration options limited to preserve the intended gameplay experience and avoid unnecessary complexity. Default values are provided, allowing the game to run without requiring user adjustments.
 
 The user can configure the size of the board (it assumes a square board), and background, walls and gums colors
 
@@ -137,61 +132,163 @@ A seeded generator provides a reproducible maze. For each level a fixed seed is 
 
 ## Implementation
 
-One aspect that characterizes our implementation is the enforcement of contract-driven validation to control for assets, data structures and communication between modules. We strived for find patterns that could be normalized so extending the project would consist on implementing a set of steps that were always similar or even equal.
-
-The result was a project that is easy to extend and debug.
+One aspect that characterizes our implementation is the enforcement of contract-driven validation to control for assets, data structures and communication between modules. We strived to develop patterns that make working on the codebase predictable and straighforward. In our experience, this way of working has made the project easy to extend and debug.
 
 Below the reader can find a simplified flowchart of the project indicating the main steps and their sequences.
 
 ```mermaid
 
 flowchart TD
-  start@{ shape: circ, label: "start" } e1@ --> Application
-  Application["pac-man.py"] e2@--> Controller
-  Store["Store"] -.->|instantiated by|Assembler
-  GameLogicMng -.-> |instantiated by|Assembler
-  RendererLogic["RendererLogic"] -.->|instantiated by|Assembler
-  AssetsUpload["AssetLoading"] -.->|instantiated by|Assembler
-  Contracts["Contracts"] -.->|used by|Assembler
-  Assembler["Assembler"] e3@-->|called by| Controller
+  start@{ shape: circ, label: "start" } --> Application
+  Application["pac-man.py"] --> Assembler["Assembler"]
+  Assembler["Assembler"]--> Store["Store"]
+  Assembler["Assembler"]--> GameLogicMng
+  Assembler["Assembler"]--> Controller 
   subgraph Initialization
   Controller
   Application
+  Assembler
   end
   subgraph Controller
-   GameLogicInst
-   RendererInst
-   StoreInst
+   GameLogicInit
+   RendererInit
+   StoreInit
    Assets_and_Handlers
   end
-  Controller e4@---> GameLoop
+  subgraph GameLogic
+   GameLogicMng
+   Store
+  end
+  Controller ---> GameLoop
   subgraph GameLoop
    Actions
   end
   subgraph GameLogicMng
      States
   end
- GameLogicMng e6@--> |gamestates|GameLoop --> GameLoop e5@--> |events|GameLogicMng 
- GameLoop e8@--> stop@{ shape: sm-circ, label: "stop" }
- GameLogicMng e7@--> |store data|Store
+ GameLogicMng e3@ --> Contracts  e4@ --> |gamestates|GameLoop --> GameLoop e1@ -->  Contracts e2@ --> |events|GameLogicMng 
+ GameLoop --> stop@{ shape: sm-circ, label: "stop" }
+ GameLogicMng --> |store data|Store
 
 e1@{ step: 1 }
 e2@{ step: 2 }
 e3@{ step: 3 }
 e4@{ step: 4 }
-e5@{ step: 5 }
-e6@{ step: 6 }
-e7@{ step: 7 }
-e8@{ step: 8 }
+
 style start fill:#bbf
 style Initialization fill: #d132
 ```
 
 ---
 
-## Software Architecture
+## Project Management
 
-We emphasized on the architectural features and architecture was part of our earlier discussions.
+This section provides a chronological overview of the development process.
+
+### Weeks 0 and 1: Project Planning and Architectural Concepts
+
+We evaluated the core dimensions that form the foundation of software development project planning:
+
+<svg xmlns="http://w3.org" viewBox="0 0 900 720" width="900" height="720">
+<rect width="900" height="720" fill="#0f172a" rx="16" />
+<text x="450" y="48" font-family="sans-serif" font-size="24" font-weight="bold" fill="#f8fafc" text-anchor="middle">Software Project Management Pillars</text>
+<text x="450" y="72" font-family="sans-serif" font-size="14" fill="#94a3b8" text-anchor="middle">How domain understanding, system structure, and execution align</text>
+<polygon points="450,185 210,565 690,565" fill="#1e293b" fill-opacity="0.25" stroke="#334155" stroke-width="4" stroke-linejoin="round" />
+<line x1="450" y1="185" x2="450" y2="435" stroke="#475569" stroke-width="2" stroke-dasharray="6,6" />
+<line x1="210" y1="565" x2="450" y2="435" stroke="#475569" stroke-width="2" stroke-dasharray="6,6" />
+<line x1="690" y1="565" x2="450" y2="435" stroke="#475569" stroke-width="2" stroke-dasharray="6,6" />
+<g transform="translate(450, 565)">
+<rect x="-105" y="-22" width="210" height="44" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+<text x="0" y="-3" font-family="sans-serif" font-size="12" font-weight="bold" fill="#e2e8f0" text-anchor="middle">Models define scope &amp; features</text>
+<text x="0" y="13" font-family="sans-serif" font-size="12" fill="#94a3b8" text-anchor="middle">("What" becomes "Tasks")</text>
+</g>
+<g transform="translate(635, 355)">
+<rect x="-105" y="-22" width="210" height="44" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+<text x="0" y="-3" font-family="sans-serif" font-size="12" font-weight="bold" fill="#e2e8f0" text-anchor="middle">Domain shapes boundaries</text>
+<text x="0" y="13" font-family="sans-serif" font-size="12" fill="#94a3b8" text-anchor="middle">("What" informs "How")</text>
+</g>
+<g transform="translate(265, 355)">
+<rect x="-125" y="-22" width="250" height="44" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+<text x="0" y="-3" font-family="sans-serif" font-size="12" font-weight="bold" fill="#e2e8f0" text-anchor="middle">Modules isolate dependencies</text>
+<text x="0" y="13" font-family="sans-serif" font-size="12" fill="#94a3b8" text-anchor="middle">(Enables parallel work)</text>
+</g>
+<g transform="translate(450, 185)">
+<rect x="-140" y="-55" width="280" height="110" rx="14" fill="#1e3a8a" stroke="#3b82f6" stroke-width="2.5" />
+<text x="0" y="-20" font-family="sans-serif" font-size="18" font-weight="bold" fill="#f8fafc" text-anchor="middle">1. Architectural Organization</text>
+<text x="0" y="4" font-family="sans-serif" font-size="13" font-weight="bold" fill="#93c5fd" text-anchor="middle">THE "HOW" (Solution Space)</text>
+<text x="0" y="26" font-family="sans-serif" font-size="13" fill="#cbd5e1" text-anchor="middle">Services, modules, layers &amp; interfaces</text>
+</g>
+<g transform="translate(210, 565)">
+<rect x="-140" y="-55" width="280" height="110" rx="14" fill="#064e3b" stroke="#10b981" stroke-width="2.5" />
+<text x="0" y="-20" font-family="sans-serif" font-size="18" font-weight="bold" fill="#f8fafc" text-anchor="middle">2. Work Decomposition</text>
+<text x="0" y="4" font-family="sans-serif" font-size="13" font-weight="bold" fill="#6ee7b7" text-anchor="middle">THE "WHEN &amp; WHO" (Execution)</text>
+<text x="0" y="26" font-family="sans-serif" font-size="13" fill="#cbd5e1" text-anchor="middle">Epics, user stories, tasks &amp; milestones</text>
+</g>
+<g transform="translate(690, 565)">
+<rect x="-140" y="-55" width="280" height="110" rx="14" fill="#4c1d95" stroke="#8b5cf6" stroke-width="2.5" />
+<text x="0" y="-20" font-family="sans-serif" font-size="18" font-weight="bold" fill="#f8fafc" text-anchor="middle">3. Software Modeling</text>
+<text x="0" y="4" font-family="sans-serif" font-size="13" font-weight="bold" fill="#c4b5fd" text-anchor="middle">THE "WHAT" (Problem Space)</text>
+<text x="0" y="26" font-family="sans-serif" font-size="13" fill="#cbd5e1" text-anchor="middle">Domain entities, rules &amp; workflows</text>
+</g>
+<g transform="translate(450, 435)">
+<circle cx="0" cy="0" r="68" fill="#78350f" stroke="#f59e0b" stroke-width="2.5" />
+<text x="0" y="-16" font-family="sans-serif" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="middle">4. Team &amp;</text>
+<text x="0" y="2" font-family="sans-serif" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="middle">Delivery Flow</text>
+<text x="0" y="22" font-family="sans-serif" font-size="11" fill="#fef08a" text-anchor="middle">(Conway's Law &amp;</text>
+<text x="0" y="35" font-family="sans-serif" font-size="11" fill="#fef08a" text-anchor="middle">Feedback Loops)</text>
+</g>
+</svg>
+
+#### 1. Architecture
+
+We emphasized on the architectural features and architecture was part of our earlier discussions. We had a mix of ideas coming from different architectural patterns, but the most visible ones are modular monolith and event-driven archicteture. Details on how that was implemented could be found at the _Software Architecture_.
+
+#### 2. Work Decomposition
+
+* We have structured the management of the project by borrowing from **Agile**. Mostly, we focused on embracing the Agile values as the base of our work, rather than being strict in the usage of specific terminology and concepts. Terms and artifacts that would not work for us were discharged or modified to suit our needs as a team.
+* We implemented elements of **Scrum** for time-boxing, in particular the implementation of the Sprint (which we could better refer as _Iteration_), Sprint Planning, Increments with Sprint Goals, and Reviews. We also used **Kanban** for visualization.
+* We agreed to approach the development using the **walking skeleton** development style, with increments per sprint. However, considering the size of the team we would also make a **vertical slicing** of the project after identifying critical modules that we agreed to call _Domains_.
+* All our work was done in [Github](https://github.com/evaristoc/pacman42). We chose Github, because it provides several tools that help with the management of the project.
+* For each Sprint we implemented the **GitFlow development workflow**. For practicing purposes we also included Github workflows to protect the `master branch`, and for valid tests and formatting.
+
+#### 3. Software Modelling
+
+We discussed and implemented several patterns in project, such as:
+
+* _State pattern_: for menu, game, timer, and registration workflows
+* _Strategy pattern_: for rendering event dispatch and character behavior
+* _Snapshot pattern_: for passing immutable state views to the renderer
+* _Contract-driven validation_: for assets and data structures
+* _Modular monolith_: for keeping the application cohesive while separating concerns
+* _Data classes_: for typed game state and validation structures
+
+#### Risk Evaluation
+
+We evaluated some of the constraints of the project, most specifically the limitation in the use of the graphic libraries. Instead of using minilibx, we decided to work on an emulator of that library in `pygame`. The reasoning was that the `pygame` library already offered some capabilities to work with that on low level and we were counting on a much more robust library than `minilibx`.
+
+### Weeks 2 - 10: Development Process
+
+The development process took place from middle of october (2026) untill the end of november (2026). In this phase we have used several Github-features to divide the work and structure the planning. To see the details of the development increments, please visit the main page of the [Github-repository](https://github.com/evaristoc/pacman42).
+
+#### Issues
+
+To organize this project we made extensive use of Github's _Issues_ feature. We have used issues in several ways. First of all, we used them to define _Tasks_ and _Bugs_ to divide the work amongst ourselves. We also used issues to set the goals each _Sprint_ and to divide the project into _Domains_. Progress on these issues has been published and it is currently well documented in the Github-repository. The issues page can be found [here](https://github.com/evaristoc/pacman42/issues)
+
+Example of an issue:
+![alt text](readme_assets/issue.png)
+
+</br>
+
+#### Kanban
+
+As an overarching planning structure we used a Kanban-project Our Kanban is also public and can be found [here](https://github.com/users/evaristoc/projects/6/views/1).
+
+Example of the kanban:
+![alt text](readme_assets/kanban.png)
+
+
+
+## Software Architecture
 
 ### Modular Monolith
 
@@ -231,13 +328,6 @@ and `renderer`, was solved by implementing an event-driven architecture that inv
 Every state was defined and maintained by `game_logic`. The `renderer` has a registry of those states and had a set of functionalities and assets for that state.
 
 State transitions occurred when `renderer` detected an event and communicated it to `game_logic`, or when independent triggers, such as timers, required a transition to a new state.
-
----
-
-## Project Management
-
-• A Project Management section, with a brief overview of how you managed the
-project and a link to the dedicated project management directory.
 
 ---
 
