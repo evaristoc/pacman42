@@ -3,6 +3,7 @@ from peewee import (SqliteDatabase, Model, CharField, IntegerField,
                     DateTimeField, DatabaseProxy, DoesNotExist)
 from src.PacMan.database.db_path import get_db_path
 from types import TracebackType
+from typing import Any
 
 db_proxy = DatabaseProxy()
 
@@ -36,7 +37,7 @@ class DatabaseManager:
         if not self._db.is_closed():
             self._db.close()
 
-    def add_player(self, name: str, score: int = 0) -> Player:
+    def add_player(self, name: str, score: int = 0) -> Any:
         """Create a new player"""
         player, created = Player.get_or_create(
             name=name,
@@ -70,7 +71,9 @@ class DatabaseManager:
         """Delete a player"""
         result = Player.delete().where(
             Player.name == name).execute()
-        return result > 0
+        if result > 0:
+            return True
+        return False
 
     def player_exists(self, name: str) -> bool:
         try:

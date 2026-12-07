@@ -1,6 +1,5 @@
 
 import logging
-import fire
 from pathlib import Path
 from src.PacMan.app_config.console import console
 # import PacMan
@@ -34,7 +33,6 @@ if __name__ == "__main__":
     # python pac-man.py load_game --config configs/configs.json
     try:
         c = Controller()
-        # fire.Fire(c.load_game)
         c.load_game("configs.json")
     except Exception as err:
         logger.exception(err)
