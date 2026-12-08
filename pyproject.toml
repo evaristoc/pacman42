@@ -43,9 +43,7 @@ req = [
     "pydantic==2.14.3"
 ]
 
-dev = [
-    "pyinstaller==6.11.0",
-]
+dev = []
 
 linters = [
     "flake8==7.0.0",
@@ -62,7 +60,6 @@ pythonpath = ["."]
 
 [tool.uv.sources]
 mazegenerator = { path = "src/PacMan/vendors/mazegenerator-2.1.0-py3-none-any.whl" }
-mlx = { path = "src/PacMan/vendors/mlx-2.4-py3-none-any.whl" }
 
 
 
