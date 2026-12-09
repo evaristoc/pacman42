@@ -43,7 +43,9 @@ req = [
     "pydantic==2.14.3"
 ]
 
-dev = []
+dev = [
+    "pyinstaller>=6.11.0",
+]
 
 linters = [
     "flake8==7.0.0",

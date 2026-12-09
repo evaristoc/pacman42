@@ -52,7 +52,7 @@ test:
 
 re: clean install
 
-package: clean
-	mkdir -p dist
-	git archive --format=zip --prefix=PacMan/ -o dist/$(ZIP_NAME) HEAD
+package: clean install 
+	$(UV) run pyinstaller --clean --noconfirm build.spec
+	zip -r dist/pacman_exe.zip dist/pacman42
 
