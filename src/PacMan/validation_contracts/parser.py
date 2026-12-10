@@ -118,6 +118,6 @@ class DataProcessor:
                 "DataProcessor.resolve_and_validate() failed: "
                 "Configuration validation failed: %s", exc)
             board = ValidBoardConfig(**payload[model_name])
-            return ValidAppEntriesConfig(board=board.model_dump())
+            return ValidAppEntriesConfig(board=board)
         except Exception:
             raise

@@ -2,7 +2,7 @@
 
 import re
 from pydantic import Field, BaseModel, model_validator, ValidationError
-from typing import Any
+from typing import Any, cast
 
 
 def is_valid_hex(value: str) -> bool:
@@ -12,7 +12,7 @@ def is_valid_hex(value: str) -> bool:
 
 
 class DefaultFallbackModel(BaseModel):
-    def __init__(self, **data):
+    def __init__(self, **data: dict[str, Any]) -> None:
         try:
             super().__init__(**data)
         except ValidationError as e:
@@ -26,10 +26,11 @@ class DefaultFallbackModel(BaseModel):
             print(invalid_fields)
             # Replace invalid fields with their defaults
             for name in invalid_fields:
-                field = self.__class__.model_fields[name]
+                field = self.__class__.model_fields[cast(str, name)]
                 if field.is_required():
                     continue
-                data[name] = field.get_default(call_default_factory=True)
+                data[cast(str, name)] = field.get_default(
+                    call_default_factory=True)
             # Retry validation
             super().__init__(**data)
 
