@@ -6,6 +6,7 @@ creation, image handling, and text rendering, simulating the behavior
 of the MinilibX library commonly used in such projects.
 """
 
+from pathlib import Path
 import pygame
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -61,7 +62,6 @@ class PyGMiniLibXEmulator:
         self.screen = pygame.display.set_mode((self.width,
                                                self.height))
         self.view_w, self.view_h = self.screen.get_size()
-
         pygame.display.set_caption(title)
         self._loop_hook: TLoopHookCB | None = None
         self._loop_param: Any = None
@@ -337,7 +337,8 @@ class PyGMLXTextEmulator(PyGMLXImageEmulator):
             color: Color hex.
         """
         super().__init__(width, height)
-        self.font_path = "src/PacMan/assets/fonts/" + font_path
+        cwd = Path(__file__).resolve().parent.parent
+        self.font_path = cwd / 'assets/fonts' / font_path
         self.font_size = font_size
         self.color = color
         self.font: ImageFont.FreeTypeFont | ImageFont.ImageFont

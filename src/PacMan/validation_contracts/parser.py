@@ -57,11 +57,11 @@ class DataProcessor:
             return raw_data
         except (json.JSONDecodeError, KeyError):
             logger.critical("FATAL: unable to load config json.")
-            raise SystemExit()
+            raise SystemExit(1)
         except Exception:
             logger.critical("FATAL: unknown error when trying to"
                             "load config json.")
-            raise SystemExit()
+            raise SystemExit(1)
 
     @classmethod
     def resolve_and_validate(cls, **kwargs: Any) -> ValidAppEntriesConfig:
