@@ -41,11 +41,11 @@ clean:
 
 lint: install
 	$(UV) run -m flake8 src
-	$(UV) run -m mypy $(MYPY_FLAGS) src
+	$(UV) run mypy src --explicit-package-bases $(MYPY_FLAGS)
 
 lint-strict: install
 	$(UV) run -m flake8 src
-	$(UV) run -m mypy src --strict --ignore-missing-imports
+	$(UV) run -m mypy src --explicit-package-bases --strict --ignore-missing-imports $(MYPY_FLAGS)
 
 test:
 	$(UV) run -m pytest
