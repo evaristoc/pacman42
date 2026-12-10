@@ -54,5 +54,5 @@ re: clean install
 
 package: clean install 
 	$(UV) run pyinstaller --clean --noconfirm build.spec
-	zip -r dist/pacman_exe.zip dist/pacman42
+	zip -r dist/PacMan.zip dist/PacMan
 

@@ -7,6 +7,7 @@ from pathlib import Path
 # Resolve the project root from this spec file's location.
 # This avoids depending on the current working directory.
 ROOT = Path(__name__).resolve().parent
+PACKAGE_NAME = 'PacMan'
 
 # Main application entry point.
 ENTRY_POINT = ROOT / "pac-man.py"
@@ -103,7 +104,7 @@ exe = EXE(
     exclude_binaries=True,
 
     # Use the project directory name as the executable name.
-    name=ROOT.name,
+    name=PACKAGE_NAME,
 
     # Display a console window.
     # Set to False for GUI applications that shouldn't
@@ -134,5 +135,5 @@ coll = COLLECT(
     upx=False,
 
     # Name of the final distribution directory.
-    name=ROOT.name,
+    name=PACKAGE_NAME,
 )
