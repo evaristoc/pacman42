@@ -40,7 +40,7 @@ class DatabaseManager:
     def add_player(self, name: str, score: int = 0) -> Any:
         """Create a new player"""
         player, created = (
-            Player.get_or_create(  # type: ignore[no-untyped-call]
+            Player.get_or_create(
                 name=name,
                 defaults={'score': score}
             )
