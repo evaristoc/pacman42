@@ -1,10 +1,40 @@
 """This module defines validation models for application configuration."""
 
-from pydantic import Field, BaseModel, model_validator
+import re
+from pydantic import Field, BaseModel, model_validator, ValidationError
 from typing import Any
 
 
-class ValidBoardConfig(BaseModel):
+def is_valid_hex(value: str) -> bool:
+    if not value or not isinstance(value, str):
+        return False
+    return bool(re.fullmatch(r"0x[0-9A-Fa-f]{6}", value))
+
+
+class DefaultFallbackModel(BaseModel):
+    def __init__(self, **data):
+        try:
+            super().__init__(**data)
+        except ValidationError as e:
+            # Find fields that failed validation
+            invalid_fields = {
+                error["loc"][0]
+                for error in e.errors()
+                if (error["loc"] and error["loc"][0]
+                    in self.__class__.model_fields)
+            }
+            print(invalid_fields)
+            # Replace invalid fields with their defaults
+            for name in invalid_fields:
+                field = self.__class__.model_fields[name]
+                if field.is_required():
+                    continue
+                data[name] = field.get_default(call_default_factory=True)
+            # Retry validation
+            super().__init__(**data)
+
+
+class ValidBoardConfig(DefaultFallbackModel):
     """Validation model for game board configuration."""
     cheat: bool = Field(default=False)
     hub_panels_prop: int = Field(default=5, gt=0, le=5)
@@ -43,7 +73,16 @@ class ValidAppEntriesConfig(BaseModel):
                 "bg_color": data.get("bg_color"),
                 "walls_color": data.get("walls_color")
             }
-        data["board"]["walls_color"] = int(data["board"]["walls_color"], 16)
-        data["board"]["pellet_color"] = int(data["board"]["pellet_color"], 16)
-        data["board"]["bg_color"] = int(data["board"]["bg_color"], 16)
+        data["board"]["walls_color"] = (
+            int(data["board"]["walls_color"], 16)
+            if is_valid_hex(data["board"]["walls_color"])
+            else data["board"]["walls_color"])
+        data["board"]["pellet_color"] = (
+            int(data["board"]["pellet_color"], 16)
+            if is_valid_hex(data["board"]["pellet_color"])
+            else data["board"]["pellet_color"])
+        data["board"]["bg_color"] = (
+            int(data["board"]["bg_color"], 16)
+            if is_valid_hex(data["board"]["bg_color"])
+            else data["board"]["bg_color"])
         return data
