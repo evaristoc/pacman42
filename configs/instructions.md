@@ -21,6 +21,12 @@ To play this game you could use the following keys:
 
 ## Configuration
 
+In this dist you can find a configuration file at
+
+```
+dist/PacMan/_internal/configs/configs.json
+```
+
 You can configure the following game attributes:
 
 | Parameter | Description |
