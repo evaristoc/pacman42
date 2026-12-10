@@ -1,6 +1,5 @@
 import logging
 from types import MethodType
-from src.PacMan.app_config.console import console
 from src.PacMan.app_config.config import MAZE_NR_CELLS, PLAYER_LIVES
 from src.PacMan.validation_contracts.valid_game_config import (
     ValidAppEntriesConfig,
