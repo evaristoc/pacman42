@@ -1,6 +1,5 @@
 import logging
 from types import MethodType
-from src.PacMan.app_config.console import console
 from src.PacMan.app_config.config import MAZE_NR_CELLS, PLAYER_LIVES
 from src.PacMan.validation_contracts.valid_game_config import (
     ValidAppEntriesConfig,
@@ -58,12 +57,13 @@ class PacManApp:
         """
         # path_to_config: str = str(Path.cwd / 'configs' / 'configs.json')
         raw_data = DataProcessor.load_dataset(path_to_config)
-        try:
-            return DataProcessor.resolve_and_validate(**raw_data)
-        except Exception as err:
-            console.print("FATAL: error when loading config json: "
-                          f"{err}")
-            raise SystemExit(1)
+        return DataProcessor.resolve_and_validate(**raw_data)
+        # try:
+        #     return DataProcessor.resolve_and_validate(**raw_data)
+        # except Exception as err:
+        #     console.print("FATAL: error when loading config json: "
+        #                   f"{err}")
+        #     raise SystemExit(1)
 
     def load_game(self, config: ValidBoardConfig) -> None:
         """
