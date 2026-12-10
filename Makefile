@@ -55,4 +55,8 @@ re: clean install
 package: clean install 
 	$(UV) run pyinstaller --clean --noconfirm build.spec
 	zip -r dist/PacMan.zip dist/PacMan
+	zip -j -g dist/PacMan.zip dist/PacMan/_internal/configs/instructions.md
+	zip -d dist/PacMan.zip dist/PacMan/_internal/configs/instructions.md
+	cp configs/instructions.md dist
+
 
