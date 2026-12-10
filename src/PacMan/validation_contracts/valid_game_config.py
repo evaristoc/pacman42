@@ -1,6 +1,7 @@
 """This module defines validation models for application configuration."""
 
 from pydantic import Field, BaseModel, model_validator
+from typing import Any
 
 
 class ValidBoardConfig(BaseModel):
@@ -21,7 +22,9 @@ class ValidAppEntriesConfig(BaseModel):
 
     @model_validator(mode='before')
     @classmethod
-    def assemble_sub_configs(cls, data: dict) -> dict:
+    def assemble_sub_configs(cls,
+                             data: dict[str, Any]
+                             ) -> dict[str, Any]:
         """
         Assembles and converts sub-configurations before validation.
 

@@ -286,11 +286,9 @@ As an overarching planning structure we used a Kanban-project Our Kanban is also
 Example of the kanban:
 ![alt text](readme_assets/kanban.png)
 
-
-
 ## Software Architecture
 
-### Modular Monolith
+### Modular Monolith Architecture
 
 Regarding the folder organization, we decided to implement a **modular monolith architecture** (ie. a single deployment with a code base organized into distinct, loose coupled modules with strict bounderies). This archicture is enhanced from concepts that were borrowed from hexagonal architecture (for example, "contracts").
 
@@ -320,14 +318,50 @@ Contains visual resources associated with states, menus, characters, pellets, an
 
 Defines expected data structures and validates configuration, assets, and other runtime resources.
 
-### Event-Driven
+### State-Driven Architecture (with event-driven implementation)
 
-The solution of the communication between the two most important modules, `game_logic`
-and `renderer`, was solved by implementing an event-driven architecture that involved the use of State pattern.
+The communication between the two main modules, `game_logic` and `renderer`, was addressed by implementing a **state-driven architecture**, in which events were commonly used to trigger state transitions.
 
-Every state was defined and maintained by `game_logic`. The `renderer` has a registry of those states and had a set of functionalities and assets for that state.
+State changes could originate from different sources. They could result from **events** detected by the `renderer` (such as keyboard input), which were communicated to `game_logic`, or from independent triggers (such as timers) that required a transition to another state.
 
-State transitions occurred when `renderer` detected an event and communicated it to `game_logic`, or when independent triggers, such as timers, required a transition to a new state.
+```mermaid
+swimlane-beta LR
+accTitle: project MVC
+subgraph States
+   S1[State 1]
+   S2[State 2]
+   S3[State 3]
+end
+subgraph Actions
+   A1[Action 1]
+   A2[Action 2]
+   A3[Action 3]
+end
+subgraph Assets
+   As1[Assets 1]
+   As2[Assets 2]
+   H2[Handler 2]
+   As3[Assets 3]
+end
+S1 --> A1
+As1 -.-> A1
+S2 --> A2
+As2 -.-> A2
+As2 -->|event-based| H2
+H2 --> S3
+S3 --> A3
+As3 -.-> A3
+S1 -->|transition-based| S2
+
+```
+
+Every state was defined and maintained by `game_logic`. The `renderer` maintained a registry of actions and assets corresponding to the requirements of each state. Whenever the current state changed, the renderer invoked the actions and assets associated with the new state.
+
+Another characteristic of our project was that the `state-action-asset (or handler)` relationship was in general **contractually enforced**.
+
+Although code was reused across components, each `state-action-asset (or handler)` was considered a combination designed to be independent of the others. However, all combinations followed a common set of implementation and setup conventions.
+
+This approach allowed us to follow the **Convention over Configuration** design principle. Rather than defining an entirely different structure for every state, we established recurring patterns that governed how states, actions, assets, and handlers were organized and connected.
 
 ---
 
