@@ -58,12 +58,13 @@ class PacManApp:
         """
         # path_to_config: str = str(Path.cwd / 'configs' / 'configs.json')
         raw_data = DataProcessor.load_dataset(path_to_config)
-        try:
-            return DataProcessor.resolve_and_validate(**raw_data)
-        except Exception as err:
-            console.print("FATAL: error when loading config json: "
-                          f"{err}")
-            raise SystemExit(1)
+        return DataProcessor.resolve_and_validate(**raw_data)
+        # try:
+        #     return DataProcessor.resolve_and_validate(**raw_data)
+        # except Exception as err:
+        #     console.print("FATAL: error when loading config json: "
+        #                   f"{err}")
+        #     raise SystemExit(1)
 
     def load_game(self, config: ValidBoardConfig) -> None:
         """

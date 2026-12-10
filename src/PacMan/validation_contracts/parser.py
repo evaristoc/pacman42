@@ -5,9 +5,9 @@ import re
 import json
 import logging
 from typing import Any
-from pydantic import ValidationError
 from src.PacMan.validation_contracts.valid_game_config import (
-                                    ValidAppEntriesConfig)
+                                    ValidAppEntriesConfig,
+                                    ValidBoardConfig)
 
 logger = logging.getLogger(__name__)
 
@@ -113,10 +113,11 @@ class DataProcessor:
                 payload[model_name] = submodel_payload
         try:
             return ValidAppEntriesConfig(**payload)
-        except ValidationError as exc:
+        except Exception as exc:
             logger.error(
                 "DataProcessor.resolve_and_validate() failed: "
                 "Configuration validation failed: %s", exc)
-            raise
+            board = ValidBoardConfig(**payload[model_name])
+            return ValidAppEntriesConfig(board=board.model_dump())
         except Exception:
             raise
