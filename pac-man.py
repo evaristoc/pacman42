@@ -1,4 +1,5 @@
 
+import sys
 import logging
 from pathlib import Path
 from src.PacMan.app_config.console import console
@@ -19,11 +20,11 @@ class Controller:
                               / Path(config)).resolve())
         pacman = PacMan.PacMan()
         if not PacMan:
-            console.log("[bold red]FATAL: library was not found.[/bold red]")
+            console.print("[bold red]FATAL: library was not found.[/bold red]")
             raise SystemExit()
         valconfig = pacman.get_config(path_to_config=path_to_config)
         if not valconfig:
-            console.log("[bold red]FATAL: library was not found.[/bold red]")
+            console.print("[bold red]FATAL: library was not found.[/bold red]")
             raise SystemExit()
         pacman.load_game(config=valconfig.board)
         pacman.run()
@@ -31,11 +32,19 @@ class Controller:
 
 if __name__ == "__main__":
     # python pac-man.py load_game --config configs/configs.json
+    args = sys.argv
+    if len(args) < 2:
+        console.print("[bold red]FATAL: no path to a configuration"
+                      "file was provided.[/bold red]")
+        raise SystemExit(1)
+    if len(args) > 2:
+        console.print("[bold red]FATAL: too many arguments.[/bold red]")
+        raise SystemExit(1)
     try:
         c = Controller()
-        c.load_game("configs.json")
+        c.load_game(args[1])
     except Exception as err:
         logger.exception(err)
-        console.print("FATAL: the following error ocurred:"
-                      f"{type(err)} : {err}")
-        raise SystemExit()
+        console.print("[bold red]FATAL: the following error ocurred:"
+                      f"{type(err)} : {err}[/bold red]")
+        raise SystemExit(1)
