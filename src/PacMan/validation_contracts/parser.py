@@ -82,7 +82,8 @@ class DataProcessor:
         payload: dict[str, Any] = {}
         # Discover all submodels and their fields.
         submodels: dict[str, Any] = {}
-        for model_name, field_info in ValidAppEntriesConfig.model_fields.items():
+        for model_name, field_info in ValidAppEntriesConfig.\
+                model_fields.items():
             sub_model = field_info.annotation
             if sub_model is not None and hasattr(sub_model, "model_fields"):
                 submodels[model_name] = sub_model.model_fields
