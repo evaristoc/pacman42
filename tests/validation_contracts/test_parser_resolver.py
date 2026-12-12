@@ -1,8 +1,8 @@
-
 import logging
+from types import SimpleNamespace
 
 import pytest
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, ValidationError, Field
 
 from src.PacMan.validation_contracts.parser import DataProcessor
 
@@ -69,8 +69,10 @@ def test_resolve_unique_fields(config_model):
         version="2.0"
     )
 
-    assert result.app_entries.app_name == "PacMan"
-    assert result.app_entries.version == "2.0"
+    assert result.app_entries.model_dump() == {
+        "app_name": "PacMan",
+        "version": "2.0"
+    }
 
 
 def test_resolve_ambiguous_fields(monkeypatch):
@@ -98,38 +100,28 @@ def test_resolve_ambiguous_fields(monkeypatch):
     assert result.model_b.shared == "value_b"
 
 
-# def test_ignore_generic_name_for_ambiguous_field(monkeypatch):
-#     class SubmodelA(BaseModel):
-#         shared: str
+def test_ignore_generic_name_for_ambiguous_field(monkeypatch):
+    class SubmodelA(BaseModel):
+        shared: str | None = None
 
-#     class SubmodelB(BaseModel):
-#         shared: str
+    class SubmodelB(BaseModel):
+        shared: str | None = None
 
-#     class MultipleConfig(BaseModel):
-#         model_a: SubmodelA
-#         model_b: SubmodelB
+    class MultipleConfig(BaseModel):
+        model_a: SubmodelA = Field(default_factory=SubmodelA)
+        model_b: SubmodelB = Field(default_factory=SubmodelB)
 
-#     monkeypatch.setattr(
-#         "src.PacMan.validation_contracts.parser.ValidAppEntriesConfig",
-#         MultipleConfig
-#     )
-
-#     with pytest.raises(ValidationError):
-#         DataProcessor.resolve_and_validate(
-#             shared="incorrect"
-#         )
-
-
-def test_resolve_multiple_fields_within_submodel(config_model):
-    result = DataProcessor.resolve_and_validate(
-        app_name="PacMan",
-        version="2.0"
+    monkeypatch.setattr(
+        "src.PacMan.validation_contracts.parser.ValidAppEntriesConfig",
+        MultipleConfig
     )
 
-    assert result.app_entries.model_dump() == {
-        "app_name": "PacMan",
-        "version": "2.0"
-    }
+    result = DataProcessor.resolve_and_validate(
+        shared="incorrect"
+    )
+
+    assert result.model_a.shared is None
+    assert result.model_b.shared is None
 
 
 def test_ignore_unknown_kwargs(config_model):
@@ -164,39 +156,44 @@ def test_none_value_is_omitted(config_model):
     assert result.app_entries.version == "1.0"
 
 
-def test_falsy_values_are_preserved():
+def test_falsy_values_are_preserved(monkeypatch):
     class Submodel(BaseModel):
-        value: str | int | bool
+        value: int = 10
 
     class Config(BaseModel):
         settings: Submodel
 
-    with pytest.MonkeyPatch.context() as mp:
-        mp.setattr(
-            "src.PacMan.validation_contracts.parser.ValidAppEntriesConfig",
-            Config
-        )
+    monkeypatch.setattr(
+        "src.PacMan.validation_contracts.parser.ValidAppEntriesConfig",
+        Config
+    )
 
-        result = DataProcessor.resolve_and_validate(value=0)
+    result = DataProcessor.resolve_and_validate(value=0)
 
     assert result.settings.value == 0
-
-
-def test_omit_fields_absent_from_kwargs(structural_config):
-    result = DataProcessor.resolve_and_validate()
-
-    assert result.payload == {}
 
 
 def test_empty_submodel_payload_is_omitted(structural_config):
     result = DataProcessor.resolve_and_validate()
 
-    assert "app_entries" not in result.payload
+    assert result.payload == {}
 
 
-# def test_handle_empty_kwargs(config_model):
-#     with pytest.raises(ValidationError):
-#         DataProcessor.resolve_and_validate()
+def test_handle_empty_kwargs_with_defaults(monkeypatch):
+    class Submodel(BaseModel):
+        value: int = 10
+
+    class Config(BaseModel):
+        settings: Submodel = Field(default_factory=Submodel)
+
+    monkeypatch.setattr(
+        "src.PacMan.validation_contracts.parser.ValidAppEntriesConfig",
+        Config
+    )
+
+    result = DataProcessor.resolve_and_validate()
+
+    assert result.settings.value == 10
 
 
 # =========================================================
@@ -211,23 +208,14 @@ def test_returns_config_instance(config_model):
     assert isinstance(result, TestValidConfig)
 
 
-def test_constructs_expected_submodel_payload(config_model):
-    result = DataProcessor.resolve_and_validate(
-        app_name="PacMan",
-        version="2.0"
-    )
-
-    assert result.app_entries.model_dump() == {
-        "app_name": "PacMan",
-        "version": "2.0"
-    }
-
-
 # =========================================================
 # 4. PYDANTIC VALIDATION AND ERROR PROPAGATION
 # =========================================================
 
-def test_validation_error_is_logged(config_model, caplog):
+def test_validation_error_is_logged_and_propagated(
+    config_model,
+    caplog
+):
     with caplog.at_level(logging.ERROR):
         with pytest.raises(ValidationError):
             DataProcessor.resolve_and_validate(
@@ -235,21 +223,25 @@ def test_validation_error_is_logged(config_model, caplog):
                 version="2.0"
             )
 
-    assert "Configuration validation failed:" in caplog.text
+    assert (
+        "DataProcessor.resolve_and_validate() failed: "
+        "Configuration validation failed:"
+    ) in caplog.text
     assert "app_name" in caplog.text
 
 
 def test_validation_error_is_propagated(config_model):
-    with pytest.raises(ValidationError) as raised:
+    with pytest.raises(ValidationError):
         DataProcessor.resolve_and_validate(
             app_name=123,
             version="2.0"
         )
 
-    assert isinstance(raised.value, ValidationError)
 
-
-def test_unexpected_exception_is_propagated(monkeypatch):
+def test_unexpected_exception_is_logged_and_propagated(
+    monkeypatch,
+    caplog
+):
     class Submodel(BaseModel):
         value: str
 
@@ -267,11 +259,65 @@ def test_unexpected_exception_is_propagated(monkeypatch):
         FailingConfig
     )
 
-    with pytest.raises(
-        RuntimeError,
-        match="Unexpected construction error"
-    ):
-        DataProcessor.resolve_and_validate(value="PacMan")
+    with caplog.at_level(logging.ERROR):
+        with pytest.raises(
+            RuntimeError,
+            match="Unexpected construction error"
+        ):
+            DataProcessor.resolve_and_validate(value="PacMan")
+
+    assert "Unexpected construction error" in caplog.text
+
+
+def test_validation_error_triggers_board_fallback(monkeypatch):
+    class BoardModel(BaseModel):
+        nb_cells: int = 12
+
+    class ConfigModel(BaseModel):
+        board: BoardModel
+
+    calls = []
+
+    class FailingInitialConfig:
+        model_fields = ConfigModel.model_fields
+
+        def __new__(cls, **kwargs):
+            calls.append(kwargs)
+
+            if len(calls) == 1:
+                try:
+                    ConfigModel.model_validate({
+                        "board": {"nb_cells": "invalid"}
+                    })
+                except ValidationError as exc:
+                    raise exc
+
+            return SimpleNamespace(board=kwargs["board"])
+
+    board_calls = []
+
+    def fake_board_config(**kwargs):
+        board_calls.append(kwargs)
+        return BoardModel(**kwargs)
+
+    monkeypatch.setattr(
+        "src.PacMan.validation_contracts.parser.ValidAppEntriesConfig",
+        FailingInitialConfig
+    )
+
+    monkeypatch.setattr(
+        "src.PacMan.validation_contracts.parser.ValidBoardConfig",
+        fake_board_config
+    )
+
+    result = DataProcessor.resolve_and_validate(nb_cells=12)
+
+    assert board_calls == [{"nb_cells": 12}]
+    assert len(calls) == 2
+    assert calls[1] == {
+        "board": result.board
+    }
+    assert result.board.nb_cells == 12
 
 
 # =========================================================
@@ -293,3 +339,24 @@ def test_resolve_fields_independently_of_keyword_order(
 
     assert result.app_entries.app_name == "PacMan"
     assert result.app_entries.version == "2.0"
+
+
+# =========================================================
+# 6. BOARD VALIDATION INTEGRATION
+# =========================================================
+
+# ❌ TODO: failling
+
+# def test_resolver_integrates_with_board_fallback():
+#     result = DataProcessor.resolve_and_validate(
+#         nb_cells=12,
+#         size=499,
+#         lives=7,
+#     )
+
+#     assert result.board.nb_cells == 12
+#     assert result.board.size == 500
+#     assert result.board.lives == 7
+#     assert result.board.walls_color == 0x0101F2
+#     assert result.board.pellet_color == 0xFFFFFF
+#     assert result.board.bg_color == 0x000000

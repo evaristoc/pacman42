@@ -13,6 +13,13 @@ dependencies = [
     "numpy>=2.4.6",
     "peewee>=4.5.3",
     "rich==13.0.0",
+    "python-dotenv==1.2.2",
+    "pygame-ce==2.5.8",
+    "mazegenerator",
+    "fire==0.7.0",
+    "numpy==2.4.6",
+    "Pillow==12.3.0",
+    "pydantic==2.14.3"
 ]
 
 [tool.flake8]
@@ -22,19 +29,6 @@ exclude = [".git", "__pycache__", "build", "dist"]
 select = ["E9", "F63", "F7", "F82", "E", "W", "F"]
 
 [dependency-groups]
-req = [
-    "python-dotenv==1.2.2",
-    "pygame-ce==2.5.8",
-    "mazegenerator",
-    "mlx",
-    "pygame-ce==2.5.8",
-    "rich==13.0.0",
-    "fire==0.7.0",
-    "numpy==2.4.6",
-    "Pillow==12.3.0",
-    "pydantic==2.14.3"
-]
-
 dev = [
     "pyinstaller>=6.11.0",
 ]
