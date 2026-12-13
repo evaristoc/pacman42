@@ -70,6 +70,8 @@ class ValidAppEntriesConfig(BaseModel):
                 "cheat": data.get("cheat"),
                 "size": data.get("size"),
                 "hub_panels_prop": data.get("hub_panels_prop"),
+                "lives": data.get("lives"),
+                "nb_cells": data.get("nb_cells"),
                 "pellet_color": data.get("pellet_color"),
                 "bg_color": data.get("bg_color"),
                 "walls_color": data.get("walls_color")

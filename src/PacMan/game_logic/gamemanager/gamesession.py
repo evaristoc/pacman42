@@ -11,9 +11,10 @@ from src.PacMan.game_logic.ingame.characters.ghosts.ghosts import (
 from src.PacMan.game_logic.ingame.collision import CollisionManager
 from src.PacMan.game_logic.score_mng import ScoreManager
 from src.PacMan.game_logic.player import Player
+import src.PacMan.app_config.config as internal_config
 from src.PacMan.app_config.config import (PACMAN_SPEED_PER_LVL,
                                           GHOST_SPEED_PER_LVL,
-                                          MAZE_NR_CELLS,
+                                        #   MAZE_NR_CELLS,
                                           MAZE_SEED)
 from src.PacMan.game_logic.ingame.update_outcome import UpdateOutcome
 from dataclasses import dataclass
@@ -84,7 +85,7 @@ def create_new_session(level: int,
         raise ValueError("level-variable is not an int.")
     if level not in MAZE_SEED.keys():
         raise ValueError(f"level-variable is invalid number: {level}")
-    new_maze: Maze = MazeFactory(nb_cells=MAZE_NR_CELLS,
+    new_maze: Maze = MazeFactory(nb_cells=internal_config.MAZE_NR_CELLS,
                                  seed=MAZE_SEED[level]).make_maze()
     new_pacman: Pacman = Pacman(new_maze, speed=PACMAN_SPEED_PER_LVL[level])
     new_timemng: TimeManager = TimeManager()

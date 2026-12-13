@@ -1,6 +1,7 @@
 import logging
 from types import MethodType
-from src.PacMan.app_config.config import MAZE_NR_CELLS, PLAYER_LIVES
+# from src.PacMan.app_config.config import MAZE_NR_CELLS, PLAYER_LIVES
+# import src.PacMan.app_config.config as internal_config
 from src.PacMan.validation_contracts.valid_game_config import (
     ValidAppEntriesConfig,
     ValidBoardConfig)
@@ -115,9 +116,9 @@ class PacManApp:
                                                .assembler
                                                ._config.cheat,
                                                MainMenuState)
-            self.assembler._config = self.assembler._config.model_copy(
-                update={"nb_cells": MAZE_NR_CELLS,
-                        "lives": PLAYER_LIVES})
+            # self.assembler._config = self.assembler._config.model_copy(
+            #     update={"nb_cells": MAZE_NR_CELLS,
+            #             "lives": PLAYER_LIVES})
             # NOTE: now assembler is also a drawer (strongly related)
             self.assembler.init_drawer()
             self.pygmlx = self.assembler.init_engine()

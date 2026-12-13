@@ -6,6 +6,7 @@ from src.PacMan.app_config.console import console
 # import PacMan
 from src import PacMan
 from src.PacMan.app_config.setup import setup
+import src.PacMan.app_config.config as internal_config
 
 logger = logging.getLogger(__name__)
 
@@ -23,6 +24,8 @@ class Controller:
             console.print("[bold red]FATAL: library was not found.[/bold red]")
             raise SystemExit()
         valconfig = pacman.get_config(path_to_config=path_to_config)
+        internal_config.PLAYER_LIVES = valconfig.board.lives
+        internal_config.MAZE_NR_CELLS = valconfig.board.nb_cells
         if not valconfig:
             console.print("[bold red]FATAL: library was not found.[/bold red]")
             raise SystemExit()

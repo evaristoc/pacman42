@@ -1,6 +1,6 @@
-from dataclasses import dataclass
-from src.PacMan.app_config.config import PLAYER_LIVES
-
+from dataclasses import dataclass, field
+#from src.PacMan.app_config.config import PLAYER_LIVES
+import src.PacMan.app_config.config as internal_config
 
 @dataclass(frozen=True)
 class PlayerSnapshot:
@@ -17,7 +17,8 @@ class Player:
     for storage and restored between game sessions.
     """
     score: int = 0
-    lives: int = PLAYER_LIVES
+    lives: int = field(default_factory=lambda: internal_config.PLAYER_LIVES)
+    print(lives)
     level: int = 1
 
     def view(self) -> PlayerSnapshot:
