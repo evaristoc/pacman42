@@ -115,8 +115,10 @@ class DataProcessor:
             logger.error(
                 "DataProcessor.resolve_and_validate() failed: "
                 "Configuration validation failed: %s", exc)
-            board = ValidBoardConfig(**payload[model_name])
-            return ValidAppEntriesConfig(board=board)
+            board_dict: dict[str, Any]
+            board = ValidBoardConfig(**payload[model_name]).model_dump()
+            board_dict = {"board": board}
+            return ValidAppEntriesConfig(**board_dict)
         except Exception as err:
             logger.error(err)
             raise

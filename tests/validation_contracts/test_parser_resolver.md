@@ -32,6 +32,39 @@
 | Fallback through Pydantic dependencies | C | Previous project tests |
 | Exception handling | D | A, B, C |
 
+| Behavior | Test Level | Test Technique | How | Test Name | Status |
+| --- | --- | --- | --- | --- | --- |
+| Resolve unique and multiple fields within a submodel | Unit | Positive | Provide values for multiple fields occurring in a synthetic submodel; assert each value is assigned to the correct field | `test_resolve_unique_fields` | - |
+| Resolve ambiguous fields using submodel-prefixed keyword names | Unit | Positive | Provide synthetic submodels with overlapping field names; provide values using the MODELNAME_FIELDNAME convention and assert correct assignment | `test_resolve_ambiguous_fields` | - |
+| Ignore generic keyword names for ambiguous fields | Unit | Negative | Provide a generic keyword for a field occurring in multiple synthetic submodels; assert it is not assigned to any of those fields | `test_ignore_generic_name_for_ambiguous_field` | - |
+| Ignore unknown keyword arguments | Unit | Edge Case | Provide additional keyword arguments that do not correspond to any model field; assert they are ignored | `test_ignore_unknown_kwargs` | - |
+| Use configuration values supplied through parameters | Integration | Positive | Provide configuration values originating from an already-loaded JSON dictionary; assert the corresponding values are assigned to the correct fields | - | - |
+| Use Pydantic defaults when configuration values are absent | Integration | Edge Case | Omit a field from the configuration parameters; assert the resulting model contains its Pydantic default | `test_missing_field_uses_pydantic_default` | - |
+| Omit fields absent from configuration parameters | Unit | Edge Case | Provide neither a value nor a default for a synthetic model field; assert the field is omitted from the constructed payload | - | - |
+| Return an instance of the configured Pydantic model | Unit | Positive | Provide valid values to the configured Pydantic model; assert the returned object is an instance of that model | `test_returns_config_instance` | - |
+| Handle empty configuration parameters | Integration | Edge Case | Provide an empty configuration dictionary; assert Pydantic defaults are applied | `test_handle_empty_kwargs_with_defaults` | - |
+| Omit empty submodel payloads | Unit | Edge Case | Use a synthetic model containing a submodel; provide no values for that submodel and assert it is omitted from the constructor payload | `test_empty_submodel_payload_is_omitted` | - |
+| Delegate field validation and fallback to Pydantic | Unit | Positive | Provide invalid field values; assert the resulting configuration contains the corresponding Pydantic defaults | - | - |
+| Preserve valid values when other fields fall back | Unit | Edge Case | Provide a mixture of valid and invalid values; assert valid values remain unchanged while invalid values receive defaults | `test_resolver_integrates_with_board_fallback` | - |
+| Log unrecoverable Pydantic validation errors | Unit | Exception Handling | Trigger an unrecoverable ValidationError using a synthetic Pydantic model; assert the error message is logged with the configured log prefix and validation details | `test_validation_error_is_logged_and_propagated` | - |
+| Propagate unrecoverable Pydantic validation errors | Unit | Exception Handling | Trigger an unrecoverable ValidationError using a synthetic Pydantic model; assert the original exception is propagated after fallback fails | `test_validation_error_is_propagated` | - |
+| Propagate unexpected exceptions during model construction | Unit | Exception Handling | Make synthetic model construction raise an unexpected exception; assert the original exception is logged and propagated | `test_unexpected_exception_is_logged_and_propagated` | - |
+| Resolve fields independently of keyword argument order | Unit | Parameterized | Provide identical keyword arguments in different orders; assert the resulting model values are identical | `test_resolve_fields_independently_of_keyword_order` | - |
+| Trigger board fallback after initial validation failure | Integration | Exception Handling | Trigger a ValidationError during initial ValidAppEntriesConfig construction; assert that ValidBoardConfig is constructed from payload[model_name] and ValidAppEntriesConfig is retried with the resulting board | `test_validation_error_triggers_board_fallback` | m |
+| Integrate resolver with configuration validation and fallback | Integration | Positive | Call the resolver with a mixture of valid and invalid board values; assert valid values are preserved and invalid values receive their declared Pydantic defaults | `test_resolver_integrates_with_board_fallback` | - |
+
+## Previous tests
+
+### 2
+
+| Responsibility | Tested in | Not repeated in |
+| --- | --- | --- |
+| Submodel discovery and field resolution | A | B, C |
+| Payload construction | B | C |
+| Model construction and validation delegation | C | A, B |
+| Fallback through Pydantic dependencies | C | Previous project tests |
+| Exception handling | D | A, B, C |
+
 | Behavior | Test Level | Test Technique | How | Status |
 | --- | --- | --- | --- | --- |
 | Resolve unique and multiple fields within a submodel | Unit | Positive | Provide values for multiple fields occurring in a synthetic submodel; assert each value is assigned to the correct field | m |
@@ -54,11 +87,9 @@
 | Construct expected submodel payload (separate redundant test) | Unit | Positive | Repeat the payload assertions already covered by the combined multiple-field resolution test | r |
 | Prioritize kwargs over JSON values | Integration | Positive | Provide different values for the same field through kwargs and JSON; assert the kwargs value is assigned | r |
 | Prioritize kwargs explicitly set to None | Integration | Edge Case | Provide a JSON value and explicitly pass None through kwargs; assert the expected None-handling behavior | r |
-| ❌ Integrate resolver with configuration validation and fallback | Integration | Positive | Call the resolver with a mixture of valid and invalid board values; assert valid values are preserved and invalid values receive their declared Pydantic defaults | a |
+| Integrate resolver with configuration validation and fallback | Integration | Positive | Call the resolver with a mixture of valid and invalid board values; assert valid values are preserved and invalid values receive their declared Pydantic defaults | a |
 
 | Trigger board fallback after initial validation failure | Integration | Exception Handling | Trigger a `ValidationError` during initial `ValidAppEntriesConfig` construction; assert that `ValidBoardConfig` is constructed from `payload[model_name]` and `ValidAppEntriesConfig` is retried with the resulting board | a |
-
-## Previous tests
 
 ### 1
 
