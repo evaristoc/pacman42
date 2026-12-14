@@ -18,7 +18,7 @@ This project implements the requested features according to the requirements in 
 
 * MLX-like functionalities
 
-In this project we have implementad a `Pygame`-based `MLX`-Emulator, rather than the `MLX` library itself for building the GUI.
+In this project we have implemented a **`Pygame`-based `MLX`-Emulator**, rather than the `MLX` library itself for building the GUI.
 
 Furthermore, we used this project as an opportunity to familiarize ourselves with an Agile-inspired workflow.
 
@@ -181,13 +181,19 @@ style Initialization fill: #d132
 
 ---
 
+For the rendering we worked on an **`mlx` emulator based on `pygame`**.
+
+We selected that stack over other libraries after comparing options based on attributes such as robustness, simplicity, flexibility, error handling and stability. For example, other graphic libraries closer to `MLX` showed problems with mem leaking, so they were discharged.
+
+The logic of the rendering was established based on a [comparison one-to-one](https://github.com/evaristoc/pacman42/issues/60) between `pygame` and `mlx` functionalities, and how `pygame` could be used to imitate `mlx` workflows by not using `pygame` high level utilities.
+
 ## Project Management
 
 This section provides a chronological overview of the development process.
 
 ### Weeks 0 and 1: Project Planning and Architectural Concepts
 
-We evaluated the core dimensions that form the foundation of software development project planning:
+We evaluated the core dimensions that form the foundation of software development project planning (_NOTE_: part of our discussions were documented on Slack, as well as on the repository of the project under :
 
 <svg xmlns="http://w3.org" viewBox="0 0 900 720" width="900" height="720">
 <rect width="900" height="720" fill="#0f172a" rx="16" />
@@ -245,7 +251,7 @@ We emphasized on the architectural features and architecture was part of our ear
 
 #### 2. Work Decomposition
 
-* We have structured the management of the project by borrowing from **Agile**. Mostly, we focused on embracing the Agile values as the base of our work, rather than being strict in the usage of specific terminology and concepts. Terms and artifacts that would not work for us were discharged or modified to suit our needs as a team.
+* We have structured the management of the project by borrowing from **[Agile](https://agilescrumgroup.nl/wat-is-agile/)**. Mostly, we focused on embracing the Agile values as the base of our work, rather than being strict in the usage of specific terminology and concepts. Terms and artifacts that would not work for us were discharged or modified to suit our needs as a team.
 * We implemented elements of **Scrum** for time-boxing, in particular the implementation of the Sprint (which we could better refer as _Iteration_), Sprint Planning, Increments with Sprint Goals, and Reviews. We also used **Kanban** for visualization.
 * We agreed to approach the development using the **walking skeleton** development style, with increments per sprint. However, considering the size of the team we would also make a **vertical slicing** of the project after identifying critical modules that we agreed to call _Domains_.
 * All our work was done in [Github](https://github.com/evaristoc/pacman42). We chose Github, because it provides several tools that help with the management of the project.
@@ -262,15 +268,21 @@ We discussed and implemented several patterns in project, such as:
 * _Modular monolith_: for keeping the application cohesive while separating concerns
 * _Data classes_: for typed game state and validation structures
 
+### Week 2: Setup and the Emulator
+
+These week was mostly dedicated to put on place the general setup of the chosen stack on Github, including GitHub Actions.
+
+The week was also dedicated to collect information about possible MLX-like libraries. This week was the one when we decided that `pygame` could be a good alternative, as long as we could emulate `minilibx` with it. The result of that investigation resulted in the one-to-one comparison and documented on issue #60 of this project.
+
 #### Risk Evaluation
 
-We evaluated some of the constraints of the project, most specifically the limitation in the use of the graphic libraries. Instead of using minilibx, we decided to work on an emulator of that library in `pygame`. The reasoning was that the `pygame` library already offered some capabilities to work with that on low level and we were counting on a much more robust library than `minilibx`.
+We evaluated some of the constraints of the project, most specifically the limitation in the use of the graphic libraries. Instead of using minilibx, we decided to work on an emulator of that library in `pygame`. The reasoning was that the `pygame` library already offered some capabilities to work with that on low level and we were counting on a much more robust library than `minilibx` and other similar libraries.
 
-### Weeks 2 - 10: Development Process
+### Weeks 3 - 10: Development
 
-The development process took place from middle of october (2026) untill the end of november (2026). In this phase we have used several Github-features to divide the work and structure the planning. To see the details of the development increments, please visit the main page of the [Github-repository](https://github.com/evaristoc/pacman42).
+The rest of the development took place from middle of october (2026) untill the end of november (2026). In this phase we have used several Github-features to divide the work and structure the planning. To see the details of the development increments, please visit the main page of the [Github-repository](https://github.com/evaristoc/pacman42).
 
-#### Issues
+#### GitHub "Issues" functionality
 
 To organize this project we made extensive use of Github's _Issues_ feature. We have used issues in several ways. First of all, we used them to define _Tasks_ and _Bugs_ to divide the work amongst ourselves. We also used issues to set the goals each _Sprint_ and to divide the project into _Domains_. Progress on these issues has been published and it is currently well documented in the Github-repository. The issues page can be found [here](https://github.com/evaristoc/pacman42/issues)
 
@@ -357,9 +369,9 @@ S1 -->|transition-based| S2
 
 Every state was defined and maintained by `game_logic`. The `renderer` maintained a registry of actions and assets corresponding to the requirements of each state. Whenever the current state changed, the renderer invoked the actions and assets associated with the new state.
 
-Another characteristic of our project was that the `state-action-asset (or handler)` relationship was in general **contractually enforced**.
+Another characteristic of our project was that the `state-action-asset(-handler)` relationship was in general **contractually enforced**.
 
-Although code was reused across components, each `state-action-asset (or handler)` was considered a combination designed to be independent of the others. However, all combinations followed a common set of implementation and setup conventions.
+Although code was reused across components, each `state-action-asset(-handler)` was considered a combination designed to be independent of the others. However, all combinations followed a common set of implementation and setup conventions.
 
 This approach allowed us to follow the **Convention over Configuration** design principle. Rather than defining an entirely different structure for every state, we established recurring patterns that governed how states, actions, assets, and handlers were organized and connected.
 

@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 from pydantic import BaseModel, ValidationError, Field
-
+from src.PacMan.validation_contracts.valid_game_config import DefaultFallbackModel
 from src.PacMan.validation_contracts.parser import DataProcessor
 
 
@@ -270,7 +270,7 @@ def test_unexpected_exception_is_logged_and_propagated(
 
 
 def test_validation_error_triggers_board_fallback(monkeypatch):
-    class BoardModel(BaseModel):
+    class BoardModel(DefaultFallbackModel):
         nb_cells: int = 12
 
     class ConfigModel(BaseModel):
@@ -285,14 +285,20 @@ def test_validation_error_triggers_board_fallback(monkeypatch):
             calls.append(kwargs)
 
             if len(calls) == 1:
-                try:
-                    ConfigModel.model_validate({
-                        "board": {"nb_cells": "invalid"}
-                    })
-                except ValidationError as exc:
-                    raise exc
+                raise ValidationError.from_exception_data(
+                    "ConfigModel",
+                    [
+                        {
+                            "type": "int_parsing",
+                            "loc": ("board", "nb_cells"),
+                            "input": "invalid",
+                        }
+                    ],
+                )
 
-            return SimpleNamespace(board=kwargs["board"])
+            return SimpleNamespace(
+                board=BoardModel(**kwargs["board"])
+            )
 
     board_calls = []
 
@@ -310,12 +316,12 @@ def test_validation_error_triggers_board_fallback(monkeypatch):
         fake_board_config
     )
 
-    result = DataProcessor.resolve_and_validate(nb_cells=12)
+    result = DataProcessor.resolve_and_validate(nb_cells="invalid")
 
-    assert board_calls == [{"nb_cells": 12}]
+    assert board_calls == [{"nb_cells": "invalid"}]
     assert len(calls) == 2
     assert calls[1] == {
-        "board": result.board
+        "board": {"nb_cells": 12}
     }
     assert result.board.nb_cells == 12
 
@@ -345,18 +351,16 @@ def test_resolve_fields_independently_of_keyword_order(
 # 6. BOARD VALIDATION INTEGRATION
 # =========================================================
 
-# ❌ TODO: failling
+def test_resolver_integrates_with_board_fallback():
+    result = DataProcessor.resolve_and_validate(
+        nb_cells=12,
+        size=499,
+        lives=7,
+    )
 
-# def test_resolver_integrates_with_board_fallback():
-#     result = DataProcessor.resolve_and_validate(
-#         nb_cells=12,
-#         size=499,
-#         lives=7,
-#     )
-
-#     assert result.board.nb_cells == 12
-#     assert result.board.size == 500
-#     assert result.board.lives == 7
-#     assert result.board.walls_color == 0x0101F2
-#     assert result.board.pellet_color == 0xFFFFFF
-#     assert result.board.bg_color == 0x000000
+    assert result.board.nb_cells == 12
+    assert result.board.size == 500
+    assert result.board.lives == 7
+    assert result.board.walls_color == 0x0101F2
+    assert result.board.pellet_color == 0xFFFFFF
+    assert result.board.bg_color == 0x000000
